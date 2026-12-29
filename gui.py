@@ -20,7 +20,7 @@ Changelog
 
 import math
 from ctl import Facade
-from browser import document, html  # type: ignore[PyUnresolvedReferences]
+from browser import document, html, timer  # type: ignore[PyUnresolvedReferences]
 
 
 class TrilhoPontuacao:
@@ -304,21 +304,32 @@ class AzulGUI:
         self.facade = Facade(self, jogadores=jogadores)
         self.facade.sortear_para_expositores()
         self.selecao = None
+        self.aguardando_pc = False
         self.atualizar_tela()
 
     def selecionar_peca_expositor(self, idx_disco, cor):
-        """1º clique: marca o disco e a cor escolhida pelo jogador."""
+        """1º clique: marca o disco e a cor escolhida pelo jogador (bloqueado na vez do PC)."""
+        if self.aguardando_pc:
+            return
         self.selecao = (idx_disco, cor)
         self.atualizar_tela()
 
     def escolher_linha_modelo(self, idx_linha):
-        """2º clique: executa a jogada do humano e aciona automaticamente o turno do computador."""
-        if self.selecao is None:
+        """2º clique: aplica a jogada do humano imediatamente e agenda o PC para daqui a 2s."""
+        if self.aguardando_pc or self.selecao is None:
             return
         idx_disco, cor = self.selecao
-        if self.facade.executar_jogada_expositor(idx_disco, cor, idx_linha):
+        if self.facade.executar_jogada_humano(idx_disco, cor, idx_linha):
             self.selecao = None
+            self.aguardando_pc = True
             self.atualizar_tela()
+            timer.set_timeout(self.finalizar_turno_computador, 2000)
+
+    def finalizar_turno_computador(self):
+        """Executado automaticamente após 2000 ms (2 segundos)."""
+        self.facade.executar_turno_computador()
+        self.aguardando_pc = False
+        self.atualizar_tela()
 
     def atualizar_tela(self):
         tabuleiro = self.document.body
@@ -343,7 +354,7 @@ class AzulGUI:
 
         tab_humano = TabuleiroIndividual(
             self.facade.humano,
-            interativo=True,
+            interativo=not self.aguardando_pc,
             ao_clicar_linha=self.escolher_linha_modelo,
         ).monta()
         tab_computador = TabuleiroIndividual(

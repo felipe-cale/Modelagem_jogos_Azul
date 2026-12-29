@@ -122,18 +122,23 @@ class Facade:
         jogador.adicionar_pecas_na_linha(idx_linha, selecionados)
         return len(selecionados)
 
-    def executar_jogada_expositor(self, idx_disco, cor_escolhida, idx_linha):
-        """Executa a jogada do humano e em seguida aciona o turno automático do computador."""
+    def executar_jogada_humano(self, idx_disco, cor_escolhida, idx_linha):
+        """Executa apenas a jogada do humano e prepara o turno do computador."""
         cor_alvo = int(cor_escolhida)
         qtd_humano = self._aplicar_jogada_disco(self.humano, idx_disco, cor_alvo, idx_linha)
         if not qtd_humano:
             return False
 
-        msg_pc = self.jogar_turno_computador()
         self.ultimo_log = (
-            f"Você pegou {qtd_humano}x {NOMES_CORES[cor_alvo]} (linha {idx_linha + 1}). {msg_pc}"
+            f"Você pegou {qtd_humano}x {NOMES_CORES[cor_alvo]} (linha {idx_linha + 1}). "
+            "Computador pensando..."
         )
         return True
+
+    def executar_turno_computador(self):
+        """Executa a jogada do computador após o tempo de espera."""
+        msg_pc = self.jogar_turno_computador()
+        self.ultimo_log = f"{msg_pc} Sua vez!"
 
     def jogar_turno_computador(self):
         """IA simples: escolhe um disco com peças, uma cor disponível e a melhor linha válida."""
