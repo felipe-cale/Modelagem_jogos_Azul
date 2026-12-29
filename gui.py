@@ -141,6 +141,98 @@ class Expositor:
     def monta(self):
         return self.base
 
+class TrilhoPontuacao:
+    """Representa o trilho de pontuação 5x20 (numerado de 1 a 100) no topo do tabuleiro."""
+    def __init__(self, linhas=5, colunas=20):
+        estilo_casa = (
+            "width: 34px; "
+            "height: 28px; "
+            "border: 1px solid #8c6d3f; "
+            "border-radius: 4px; "
+            "background-color: #f5efe6; "
+            "color: #5c492c; "
+            "font-size: 0.75rem; "
+            "font-weight: bold; "
+            "margin: 2px;"
+        )
+        estilo_casa_destaque = (
+            estilo_casa + "background-color: #dfc17d; border: 1.5px solid #6e542e;"
+        )
+
+        grade = []
+        for linha in range(linhas):
+            celulas = []
+            for col in range(colunas):
+                numero = linha * colunas + col + 1
+                # Destaca os múltiplos de 5 (5, 10, 15... 100) como no tabuleiro original
+                estilo_atual = estilo_casa_destaque if numero % 5 == 0 else estilo_casa
+                celulas.append(
+                    html.DIV(
+                        str(numero),
+                        id=f"ponto-{numero}",
+                        Class="is-flex is-justify-content-center is-align-items-center",
+                        style=estilo_atual,
+                    )
+                )
+            grade.append(html.DIV(celulas, Class="is-flex is-justify-content-center"))
+
+        estilo_moldura = (
+            "border-bottom: 2px solid #ccc; "
+            "padding-bottom: 1rem; "
+            "margin-bottom: 1.5rem;"
+        )
+        self.base = html.DIV(grade, style=estilo_moldura)
+
+    def monta(self):
+        return self.base
+
+class TrilhoPenalidades:
+    """Representa a linha do chão (trilha de penalidades) na base do tabuleiro."""
+    def __init__(self, penalidades=None):
+        if penalidades is None:
+            penalidades = [-1, -1, -2, -2, -2, -3, -3]
+
+        estilo_etiqueta = (
+            "font-size: 0.75rem; "
+            "font-weight: bold; "
+            "color: #7b7265; "
+            "margin-bottom: 4px;"
+        )
+        estilo_slot = (
+            "width: 40px; "
+            "height: 40px; "
+            "border: 1.5px dashed #d38377; "
+            "border-radius: 4px; "
+            "background-color: #f5efe6; "
+            "margin: 0 4px;"
+        )
+
+        colunas = []
+        for idx, valor in enumerate(penalidades):
+            etiqueta = html.DIV(str(valor), style=estilo_etiqueta)
+            slot = html.DIV(
+                id=f"penalidade-{idx}",
+                Class="box p-0 m-0",
+                style=estilo_slot,
+            )
+            colunas.append(
+                html.DIV(
+                    [etiqueta, slot],
+                    Class="is-flex is-flex-direction-column is-align-items-center",
+                )
+            )
+
+        linha_slots = html.DIV(colunas, Class="is-flex is-justify-content-center")
+        estilo_moldura = (
+            "border-top: 2px solid #ccc; "
+            "padding-top: 1rem; "
+            "margin-top: 1.5rem;"
+        )
+        self.base = html.DIV(linha_slots, style=estilo_moldura)
+
+    def monta(self):
+        return self.base
+
 
 class AzulGUI:
     document = document
@@ -151,12 +243,21 @@ class AzulGUI:
         pecas_discos = self.facade.sortear_para_expositores(qtd_discos=5)
 
         tabuleiro = self.document.body
+        trilho = TrilhoPontuacao().monta()
         part = Expositor(qtd_discos=5, pecas_discos=pecas_discos).monta()
         part2 = PorLadrilhos().monta()
         part3 = PorLadrilhos(completo=True).monta()
+        penalidades = TrilhoPenalidades().monta()
+
         tabu_box = html.DIV([part, part2, part3], Class="columns is-mobile")
-        tabu_box = html.DIV(tabu_box, Class="container", style="max-width: 950px;")
-        tabuleiro <= tabu_box
+        area_jogo = html.DIV(
+            [trilho, tabu_box, penalidades],
+            Class="container",
+            style="max-width: 950px;",
+        )
+        tabuleiro <= area_jogo
+
+
 
 
 def azul(br):
