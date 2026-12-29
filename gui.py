@@ -2,6 +2,13 @@
 
 Classes neste módulo:
     - :py:class:`AzulGUI` handle browser DOM functions.
+    - :py:class:`TrilhoPontuacao` renderiza a régua de pontuação de 1 a 100 com casas coloridas por jogador.
+    - :py:class:`TrilhoPenalidades` renderiza a linha do chão (penalidades).
+    - :py:class:`PorLadrilhos` renderiza a escada de modelo ou a parede 5x5.
+    - :py:class:`TabuleiroIndividual` agrupa escada, parede e penalidades de um jogador.
+    - :py:class:`CentroMesa` renderiza a área circular central de descarte.
+    - :py:class:`Expositor` distribui os discos expositores ao redor do centro da mesa.
+    - :py:class:`AzulGUI` gerencia os eventos do DOM e os temporizadores da partida.
 
 .. codeauthor:: Carlo Oliveira <carlo@nce.ufrj.br>
 
@@ -12,10 +19,14 @@ Changelog
    |br| Working version with Bottle, Bulma & Brython (11).
    |br| Brython basics of game board (17).
 
+.. versionadded::    26.12
+   |br| Ciclo completo de rodadas, apuração animada, placar com divisão diagonal em empates e bônus finais.
+
 |   **Open Source Notification:** This file is part of open source program **Azul**
 |   **Copyright © 2026  Carlo Oliveira** <carlo@nce.ufrj.br>,
 |   **SPDX-License-Identifier:** `GNU General Public License v3.0 or later <https://is.gd/3Udt>`_.
 |   `Labase <https://labase.github.io/>`_ - `NCE <https://portal.nce.ufrj.br>`_ - `UFRJ <https://ufrj.br/>`_.
+
 """
 
 import math
@@ -24,10 +35,25 @@ from browser import document, html, timer  # type: ignore[PyUnresolvedReferences
 
 
 class TrilhoPontuacao:
-    """Representa o trilho de pontuação 5x20 (numerado de 1 a 100) com casas coloridas por jogador."""
+    """Representa o trilho de pontuação 5x20 (numerado de 1 a 100) com casas coloridas por jogador.
+
+    Quando apenas um jogador detém determinada pontuação, a casa inteira assume sua cor.
+    Em caso de empate, a casa é dividida diagonalmente em dois triângulos (azul e vermelho).
+
+    :param linhas: Quantidade de linhas da grade de pontuação (padrão ``5``).
+    :type linhas: int
+    :param colunas: Quantidade de colunas por linha (padrão ``20``).
+    :type colunas: int
+    :param pontos_humano: Pontuação atual do jogador humano.
+    :type pontos_humano: int
+    :param pontos_pc: Pontuação atual do computador.
+    :type pontos_pc: int
+    """
+
     def __init__(self, linhas=5, colunas=20, pontos_humano=0, pontos_pc=0):
-        cor_humano = "#1f5c99"
-        cor_pc = "#b83a2d"
+        """Constrói o elemento HTML da régua de pontuação e aplica as cores dos jogadores."""
+        cor_humano = "#0047AB"  # Azul royal
+        cor_pc = "#009C3B"  # Verde bandeira
 
         estilo_casa = (
             "width: 34px; "
@@ -132,12 +158,26 @@ class TrilhoPontuacao:
         self.base = html.DIV(grade + [legenda], style=estilo_moldura)
 
     def monta(self):
+        """Retorna o componente DOM do trilho de pontuação.
+
+        :return: Elemento ``DIV`` contendo a régua completa e sua legenda.
+        """
         return self.base
 
 
 class TrilhoPenalidades:
-    """Representa a linha do chão (trilha de penalidades) de um jogador."""
+    """Representa a linha do chão (trilha de penalidades) de um jogador.
+
+    :param penalidades: Valores negativos de cada posição (padrão ``[-1, -1, -2, -2, -2, -3, -3]``).
+    :type penalidades: list[int] | None
+    :param pecas_penalidade: Lista de cores ou marcador ``'primeiro'`` acumulados no chão.
+    :type pecas_penalidade: list[int | str] | None
+    :param ao_clicar_chao: Callback acionado quando o jogador clica no chão para descartar peças.
+    :type ao_clicar_chao: callable | None
+    """
+
     def __init__(self, penalidades=None, pecas_penalidade=None, ao_clicar_chao=None):
+        """Inicializa os sete espaços de penalidade com suas respectivas etiquetas."""
         if penalidades is None:
             penalidades = [-1, -1, -2, -2, -2, -3, -3]
         pecas_penalidade = pecas_penalidade or []
@@ -199,11 +239,30 @@ class TrilhoPenalidades:
         self.base = html.DIV(linha_slots, style=estilo_moldura)
 
     def monta(self):
+        """Retorna o componente DOM da trilha de penalidades.
+
+        :return: Elemento ``DIV`` com os espaços de penalidade.
+        """
         return self.base
 
 
 class PorLadrilhos:
+    """Renderiza tanto a escada triangular de linhas de modelo quanto a parede 5x5.
+
+    :param completo: Se ``True``, renderiza a grade completa 5x5 da parede; se ``False``, a escada.
+    :type completo: bool
+    :param linhas_modelo: Estado atual das 5 linhas de modelo do jogador.
+    :type linhas_modelo: list[list[int]] | None
+    :param parede: Matriz booleana 5x5 indicando os azulejos já assentados na parede.
+    :type parede: list[list[bool]] | None
+    :param ao_clicar_linha: Callback invocado ao clicar em uma linha da escada.
+    :type ao_clicar_linha: callable | None
+    :param com_borda: Define se uma borda divisória vertical será exibida à direita.
+    :type com_borda: bool
+    """
+
     def __init__(self, completo=False, linhas_modelo=None, parede=None, ao_clicar_linha=None, com_borda=True):
+        """Constrói a estrutura de colunas da escada ou da parede."""
         self.linhas_modelo = linhas_modelo or [[] for _ in range(5)]
         self.parede = parede or [[False] * 5 for _ in range(5)]
         self.ao_clicar_linha = ao_clicar_linha
@@ -213,6 +272,13 @@ class PorLadrilhos:
         self.base = html.DIV(dentro, Class=ladrilhos, style=ladrilhos_style)
 
     def dentro(self, completo=False):
+        """Gera as colunas internas de ladrilhos alinhadas da base para o topo.
+
+        :param completo: Indica se deve gerar a parede (``True``) ou a escada (``False``).
+        :type completo: bool
+        :return: Lista de colunas DOM.
+        :rtype: list
+        """
         ass = "column is-flex is-flex-direction-column-reverse is-align-items-center p-0"
 
         def ladrilhos(classe_cor, idx_linha_real, assentado=False):
@@ -253,12 +319,26 @@ class PorLadrilhos:
         return [col(idx_col, siz) for idx_col, siz in enumerate(range(5, 0, -1))]
 
     def monta(self):
+        """Retorna o componente DOM da escada ou da parede.
+
+        :return: Elemento ``DIV`` montado.
+        """
         return self.base
 
 
 class TabuleiroIndividual:
-    """Agrupa escada de modelo, parede e penalidades de um jogador específico."""
+    """Agrupa escada de modelo, parede e penalidades de um jogador específico.
+
+    :param jogador: Instância do modelo :py:class:`ctl.TabuleiroJogador`.
+    :type jogador: ctl.TabuleiroJogador
+    :param interativo: Habilita cliques nas linhas e no chão quando ``True``.
+    :type interativo: bool
+    :param ao_clicar_linha: Callback invocado ao escolher uma linha de destino (0..4 ou -1).
+    :type ao_clicar_linha: callable | None
+    """
+
     def __init__(self, jogador, interativo=False, ao_clicar_linha=None):
+        """Monta o cartão visual completo do tabuleiro de um participante."""
         titulo_cor = "#5c492c" if interativo else "#6b6359"
         cabecalho = html.DIV(
             f"Tabuleiro: {jogador.nome}",
@@ -293,12 +373,22 @@ class TabuleiroIndividual:
         )
 
     def monta(self):
+        """Retorna o componente DOM do tabuleiro individual.
+
+        :return: Elemento ``DIV`` estilizado do jogador.
+        """
         return self.base
 
 
 class CentroMesa:
-    """Representa a área circular central onde ficam os ladrilhos descartados."""
+    """Representa a área circular central onde ficam os ladrilhos excedentes e o marcador ``1º``.
+
+    :param tamanho: Diâmetro em pixels do círculo central (padrão ``165``).
+    :type tamanho: int
+    """
+
     def __init__(self, tamanho=165):
+        """Inicializa o contêiner circular centralizado na arena dos expositores."""
         estilo_centro = (
             "position: absolute; "
             "left: 50%; "
@@ -318,11 +408,30 @@ class CentroMesa:
         self.base = html.DIV(id="centro-mesa", style=estilo_centro)
 
     def monta(self):
+        """Retorna o componente DOM do centro da mesa.
+
+        :return: Elemento ``DIV`` do centro.
+        """
         return self.base
 
 
 class Expositor:
-    """Organiza os discos expositores em círculo ao redor do centro de mesa."""
+    """Organiza os discos expositores em círculo ao redor do centro de mesa.
+
+    :param qtd_discos: Quantidade de discos expositores na mesa.
+    :type qtd_discos: int
+    :param pecas_discos: Lista de listas contendo as cores em cada disco.
+    :type pecas_discos: list[list[int]] | None
+    :param pecas_centro: Lista de cores acumuladas no centro da mesa.
+    :type pecas_centro: list[int] | None
+    :param ficha_primeiro: Indica se o marcador ``1º`` ainda está no centro da mesa.
+    :type ficha_primeiro: bool
+    :param selecao: Tupla ``(origem, idx_disco, cor)`` atualmente selecionada pelo usuário.
+    :type selecao: tuple | None
+    :param ao_clicar_peca: Callback invocado ao clicar em qualquer azulejo exposto.
+    :type ao_clicar_peca: callable | None
+    """
+
     def __init__(
         self,
         qtd_discos=5,
@@ -332,6 +441,7 @@ class Expositor:
         selecao=None,
         ao_clicar_peca=None,
     ):
+        """Posiciona trigonometricamente os discos ao redor do centro da mesa."""
         self.ao_clicar_peca = ao_clicar_peca
         self.selecao = selecao
         estilo_coluna = "is-flex is-flex-direction-column is-align-items-center is-justify-content-center mb-4"
@@ -368,6 +478,19 @@ class Expositor:
         self.base = html.DIV(arena_circular, Class=estilo_coluna)
 
     def dentro(self, qtd_discos, tamanho_arena, raio, pecas_discos=None):
+        """Calcula as coordenadas polares e cria os elementos DOM de cada disco expositor.
+
+        :param qtd_discos: Número de discos a distribuir.
+        :type qtd_discos: int
+        :param tamanho_arena: Largura e altura em pixels da arena circular.
+        :type tamanho_arena: int
+        :param raio: Raio da circunferência onde os centros dos discos são posicionados.
+        :type raio: int
+        :param pecas_discos: Peças presentes em cada disco.
+        :type pecas_discos: list[list[int]] | None
+        :return: Lista de elementos ``DIV`` representando os discos.
+        :rtype: list
+        """
         centro = tamanho_arena / 2
 
         def ladrilho(idx_disco, cor=None):
@@ -414,14 +537,27 @@ class Expositor:
         return discos
 
     def monta(self):
+        """Retorna o componente DOM da arena de expositores.
+
+        :return: Elemento ``DIV`` contendo centro e discos.
+        """
         return self.base
 
 
 class AzulGUI:
+    """Controlador principal da interface web em Brython."""
+
     document = document
     html = html
 
     def monta(self, completo=True, jogadores=2):
+        """Inicia ou reinicia uma partida completa e renderiza o estado inicial na tela.
+
+        :param completo: Flag de compatibilidade para montagem completa do tabuleiro.
+        :type completo: bool
+        :param jogadores: Quantidade de jogadores na partida (padrão ``2``).
+        :type jogadores: int
+        """
         self.jogadores = jogadores
         self.facade = Facade(self, jogadores=jogadores)
         self.facade.sortear_para_expositores()
@@ -430,14 +566,26 @@ class AzulGUI:
         self.atualizar_tela()
 
     def selecionar_peca_expositor(self, origem, idx_disco, cor):
-        """1º clique: marca a origem ('disco' ou 'centro'), o índice e a cor escolhida."""
+        """Registra o primeiro clique do usuário selecionando origem e cor dos azulejos.
+
+        :param origem: ``'disco'`` ou ``'centro'``.
+        :type origem: str
+        :param idx_disco: Índice do disco expositor ou ``None``.
+        :type idx_disco: int | None
+        :param cor: Código numérico da cor escolhida.
+        :type cor: int
+        """
         if self.aguardando_pc or self.facade.jogo_encerrado:
             return
         self.selecao = (origem, idx_disco, cor)
         self.atualizar_tela()
 
     def escolher_linha_modelo(self, idx_linha):
-        """2º clique: aplica a jogada (idx_linha 0..4 para escada ou -1 para o chão)."""
+        """Registra o segundo clique do usuário aplicando a jogada na linha ou no chão.
+
+        :param idx_linha: Índice da linha de modelo (0..4) ou ``-1`` para a trilha de penalidades.
+        :type idx_linha: int
+        """
         if self.aguardando_pc or self.facade.jogo_encerrado or self.selecao is None:
             return
         origem, idx_disco, cor = self.selecao
@@ -454,7 +602,7 @@ class AzulGUI:
             timer.set_timeout(self.finalizar_turno_computador, 2000)
 
     def finalizar_turno_computador(self):
-        """Executado automaticamente após 2000 ms (2 segundos)."""
+        """Executa o turno do computador após atraso de 2 segundos e devolve a vez ou inicia a apuração."""
         status = self.facade.executar_turno_computador()
         if status == "fim_rodada":
             self.atualizar_tela()
@@ -464,7 +612,7 @@ class AzulGUI:
             self.atualizar_tela()
 
     def avancar_apuracao_rodada(self):
-        """Assenta 1 azulejo por vez na parede com delay de 3000 ms (3 segundos)."""
+        """Avança passo a passo o assentamento na parede com intervalo de 3 segundos por azulejo."""
         status = self.facade.executar_proximo_passo_apuracao()
         if status == "continuar":
             self.atualizar_tela()
@@ -478,6 +626,7 @@ class AzulGUI:
             self.atualizar_tela()
 
     def atualizar_tela(self):
+        """Reconstrói o DOM completo da página refletindo o estado atual da partida."""
         tabuleiro = self.document.body
         tabuleiro.clear()
 
@@ -534,6 +683,11 @@ class AzulGUI:
 
 
 def azul(br):
+    """Função de entrada chamada pelo Brython para instanciar e montar a interface.
+
+    :param br: Classe construtora da GUI (ex.: :py:class:`AzulGUI`).
+    :type br: type
+    """
     br().monta()
 
 
