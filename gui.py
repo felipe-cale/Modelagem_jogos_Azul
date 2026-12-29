@@ -24,9 +24,10 @@ from browser import document, html, timer  # type: ignore[PyUnresolvedReferences
 
 
 class TrilhoPontuacao:
-    """Representa o trilho de pontuação 5x20 (numerado de 1 a 100) no topo do tabuleiro."""
-    def __init__(self, linhas=5, colunas=20):
+    """Representa o trilho de pontuação 5x20 (numerado de 1 a 100) com marcadores dos jogadores."""
+    def __init__(self, linhas=5, colunas=20, pontos_humano=0, pontos_pc=0):
         estilo_casa = (
+            "position: relative; "
             "width: 34px; "
             "height: 28px; "
             "border: 1px solid #8c6d3f; "
@@ -47,9 +48,42 @@ class TrilhoPontuacao:
             for col in range(colunas):
                 numero = linha * colunas + col + 1
                 estilo_atual = estilo_casa_destaque if numero % 5 == 0 else estilo_casa
+                conteudo = [html.SPAN(str(numero))]
+
+                marcadores = []
+                if pontos_humano == numero:
+                    marcadores.append(
+                        html.SPAN(
+                            title=f"Você: {pontos_humano} pts",
+                            style=(
+                                "width: 9px; height: 9px; border-radius: 50%; "
+                                "background-color: #1f5c99; border: 1.5px solid #fff; "
+                                "display: inline-block; margin: 0 1px;"
+                            ),
+                        )
+                    )
+                if pontos_pc == numero:
+                    marcadores.append(
+                        html.SPAN(
+                            title=f"Computador: {pontos_pc} pts",
+                            style=(
+                                "width: 9px; height: 9px; border-radius: 50%; "
+                                "background-color: #b83a2d; border: 1.5px solid #fff; "
+                                "display: inline-block; margin: 0 1px;"
+                            ),
+                        )
+                    )
+                if marcadores:
+                    conteudo.append(
+                        html.DIV(
+                            marcadores,
+                            style="position: absolute; bottom: 1px; right: 2px; line-height: 0;",
+                        )
+                    )
+
                 celulas.append(
                     html.DIV(
-                        str(numero),
+                        conteudo,
                         id=f"ponto-{numero}",
                         Class="is-flex is-justify-content-center is-align-items-center",
                         style=estilo_atual,
@@ -57,12 +91,26 @@ class TrilhoPontuacao:
                 )
             grade.append(html.DIV(celulas, Class="is-flex is-justify-content-center"))
 
+        legenda = html.DIV(
+            [
+                html.SPAN(
+                    f"● Você: {pontos_humano} pts",
+                    style="color: #1f5c99; font-weight: bold; font-size: 0.8rem; margin-right: 1.2rem;",
+                ),
+                html.SPAN(
+                    f"● Computador: {pontos_pc} pts",
+                    style="color: #b83a2d; font-weight: bold; font-size: 0.8rem;",
+                ),
+            ],
+            style="text-align: center; margin-top: 0.35rem;",
+        )
+
         estilo_moldura = (
             "border-bottom: 2px solid #ccc; "
-            "padding-bottom: 0.75rem; "
-            "margin-bottom: 1rem;"
+            "padding-bottom: 0.6rem; "
+            "margin-bottom: 0.85rem;"
         )
-        self.base = html.DIV(grade, style=estilo_moldura)
+        self.base = html.DIV(grade + [legenda], style=estilo_moldura)
 
     def monta(self):
         return self.base
@@ -70,10 +118,11 @@ class TrilhoPontuacao:
 
 class TrilhoPenalidades:
     """Representa a linha do chão (trilha de penalidades) de um jogador."""
-    def __init__(self, penalidades=None, pecas_penalidade=None):
+    def __init__(self, penalidades=None, pecas_penalidade=None, ao_clicar_chao=None):
         if penalidades is None:
             penalidades = [-1, -1, -2, -2, -2, -3, -3]
         pecas_penalidade = pecas_penalidade or []
+        cursor_chao = " cursor: pointer;" if ao_clicar_chao else ""
 
         estilo_etiqueta = (
             "font-size: 0.7rem; "
@@ -87,7 +136,7 @@ class TrilhoPenalidades:
             "border: 1.5px dashed #d38377; "
             "border-radius: 4px; "
             "background-color: #f5efe6; "
-            "margin: 0 3px;"
+            f"margin: 0 3px;{cursor_chao}"
         )
 
         colunas = []
@@ -112,6 +161,9 @@ class TrilhoPenalidades:
                     style=estilo_slot,
                 )
 
+            if ao_clicar_chao:
+                slot.bind("click", lambda ev: ao_clicar_chao(-1))
+
             colunas.append(
                 html.DIV(
                     [etiqueta, slot],
@@ -132,8 +184,9 @@ class TrilhoPenalidades:
 
 
 class PorLadrilhos:
-    def __init__(self, completo=False, linhas_modelo=None, ao_clicar_linha=None, com_borda=True):
+    def __init__(self, completo=False, linhas_modelo=None, parede=None, ao_clicar_linha=None, com_borda=True):
         self.linhas_modelo = linhas_modelo or [[] for _ in range(5)]
+        self.parede = parede or [[False] * 5 for _ in range(5)]
         self.ao_clicar_linha = ao_clicar_linha
         ladrilhos = "column is-half is-flex is-flex-direction-column is-align-items-center px-2"
         ladrilhos_style = "border-right: 1px solid #ccc;" if com_borda else ""
@@ -143,10 +196,16 @@ class PorLadrilhos:
     def dentro(self, completo=False):
         ass = "column is-flex is-flex-direction-column-reverse is-align-items-center p-0"
 
-        def ladrilhos(classe_cor, idx_linha_real):
+        def ladrilhos(classe_cor, idx_linha_real, assentado=False):
             estilo_slot = "width: 32px; height: 32px; border-radius: 4px;"
-            if not completo and self.ao_clicar_linha:
+            if completo:
+                if assentado:
+                    estilo_slot += " opacity: 1; border: 1.5px solid #3d2e18; box-shadow: 0 1px 3px rgba(0,0,0,0.35);"
+                else:
+                    estilo_slot += " opacity: 0.25;"
+            elif self.ao_clicar_linha:
                 estilo_slot += " cursor: pointer;"
+
             ld = html.DIV(Class=f"box p-0 m-1 {classe_cor}", style=estilo_slot)
             if not completo and self.ao_clicar_linha:
                 ld.bind("click", lambda ev, linha=idx_linha_real: self.ao_clicar_linha(linha))
@@ -160,6 +219,7 @@ class PorLadrilhos:
                 if completo:
                     cor_idx = (idx_col + idx_linha + 1) % 5
                     classe_cor = f"cor-{cor_idx}"
+                    assentado = bool(self.parede[linha_real][idx_col])
                 else:
                     pecas_na_linha = self.linhas_modelo[linha_real]
                     pos_na_linha = 4 - idx_col
@@ -167,7 +227,8 @@ class PorLadrilhos:
                         classe_cor = f"cor-{pecas_na_linha[pos_na_linha]}"
                     else:
                         classe_cor = "has-background-white"
-                elementos.append(ladrilhos(classe_cor, linha_real))
+                    assentado = False
+                elementos.append(ladrilhos(classe_cor, linha_real, assentado=assentado))
             return html.DIV(elementos, Class=ass)
 
         return [col(idx_col, siz) for idx_col, siz in enumerate(range(5, 0, -1))]
@@ -192,9 +253,12 @@ class TabuleiroIndividual:
             ao_clicar_linha=ao_clicar_linha if interativo else None,
             com_borda=True,
         ).monta()
-        parede = PorLadrilhos(completo=True, com_borda=False).monta()
+        parede = PorLadrilhos(completo=True, parede=jogador.parede, com_borda=False).monta()
         grade_dupla = html.DIV([escada, parede], Class="columns is-mobile m-0")
-        penalidades = TrilhoPenalidades(pecas_penalidade=jogador.penalidades).monta()
+        penalidades = TrilhoPenalidades(
+            pecas_penalidade=jogador.penalidades,
+            ao_clicar_chao=ao_clicar_linha if interativo else None,
+        ).monta()
 
         estilo_card = (
             "background-color: rgba(245, 239, 230, 0.45); "
@@ -339,6 +403,7 @@ class AzulGUI:
     html = html
 
     def monta(self, completo=True, jogadores=2):
+        self.jogadores = jogadores
         self.facade = Facade(self, jogadores=jogadores)
         self.facade.sortear_para_expositores()
         self.selecao = None
@@ -347,17 +412,23 @@ class AzulGUI:
 
     def selecionar_peca_expositor(self, origem, idx_disco, cor):
         """1º clique: marca a origem ('disco' ou 'centro'), o índice e a cor escolhida."""
-        if self.aguardando_pc:
+        if self.aguardando_pc or self.facade.jogo_encerrado:
             return
         self.selecao = (origem, idx_disco, cor)
         self.atualizar_tela()
 
     def escolher_linha_modelo(self, idx_linha):
-        """2º clique: aplica a jogada do humano imediatamente e agenda o PC para daqui a 2s."""
-        if self.aguardando_pc or self.selecao is None:
+        """2º clique: aplica a jogada (idx_linha 0..4 para escada ou -1 para o chão)."""
+        if self.aguardando_pc or self.facade.jogo_encerrado or self.selecao is None:
             return
         origem, idx_disco, cor = self.selecao
-        if self.facade.executar_jogada_humano(origem, idx_disco, cor, idx_linha):
+        resultado = self.facade.executar_jogada_humano(origem, idx_disco, cor, idx_linha)
+        if resultado == "fim_rodada":
+            self.selecao = None
+            self.aguardando_pc = True
+            self.atualizar_tela()
+            timer.set_timeout(self.avancar_apuracao_rodada, 3000)
+        elif resultado:
             self.selecao = None
             self.aguardando_pc = True
             self.atualizar_tela()
@@ -365,17 +436,50 @@ class AzulGUI:
 
     def finalizar_turno_computador(self):
         """Executado automaticamente após 2000 ms (2 segundos)."""
-        self.facade.executar_turno_computador()
-        self.aguardando_pc = False
-        self.atualizar_tela()
+        status = self.facade.executar_turno_computador()
+        if status == "fim_rodada":
+            self.atualizar_tela()
+            timer.set_timeout(self.avancar_apuracao_rodada, 3000)
+        else:
+            self.aguardando_pc = False
+            self.atualizar_tela()
+
+    def avancar_apuracao_rodada(self):
+        """Assenta 1 azulejo por vez na parede com delay de 3000 ms (3 segundos)."""
+        status = self.facade.executar_proximo_passo_apuracao()
+        if status == "continuar":
+            self.atualizar_tela()
+            timer.set_timeout(self.avancar_apuracao_rodada, 3000)
+        elif status == "pc_inicia":
+            self.aguardando_pc = True
+            self.atualizar_tela()
+            timer.set_timeout(self.finalizar_turno_computador, 2000)
+        else:
+            self.aguardando_pc = False
+            self.atualizar_tela()
 
     def atualizar_tela(self):
         tabuleiro = self.document.body
         tabuleiro.clear()
 
-        trilho = TrilhoPontuacao().monta()
+        trilho = TrilhoPontuacao(
+            pontos_humano=self.facade.humano.pontos,
+            pontos_pc=self.facade.computador.pontos,
+        ).monta()
+
+        conteudo_status = [html.SPAN(self.facade.ultimo_log)]
+        if self.facade.jogo_encerrado:
+            btn_novo = html.BUTTON(
+                "Nova Partida",
+                Class="button is-small is-warning ml-3",
+                style="font-weight: bold;",
+            )
+            btn_novo.bind("click", lambda ev: self.monta(jogadores=self.jogadores))
+            conteudo_status.append(btn_novo)
+
         barra_status = html.DIV(
-            self.facade.ultimo_log,
+            conteudo_status,
+            Class="is-flex is-justify-content-center is-align-items-center",
             style=(
                 "background-color: #f5efe6; border: 1px solid #8c6d3f; "
                 "border-radius: 6px; padding: 0.5rem 1rem; margin-bottom: 1rem; "
@@ -393,7 +497,7 @@ class AzulGUI:
 
         tab_humano = TabuleiroIndividual(
             self.facade.humano,
-            interativo=not self.aguardando_pc,
+            interativo=not self.aguardando_pc and not self.facade.jogo_encerrado,
             ao_clicar_linha=self.escolher_linha_modelo,
         ).monta()
         tab_computador = TabuleiroIndividual(
@@ -416,3 +520,4 @@ def azul(br):
 
 if __name__ == "__main__":
     azul(AzulGUI)
+
