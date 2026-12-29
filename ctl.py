@@ -1,6 +1,7 @@
 """ Request controller.
 
 Classes neste módulo:
+    - :py:class:`TabuleiroJogador` guarda o estado individual de cada jogador.
     - :py:class:`Facade` handle gui requests.
 
 .. codeauthor:: Carlo Oliveira <carlo@nce.ufrj.br>
@@ -16,11 +17,42 @@ Changelog
 |   `Labase <https://labase.github.io/>`_ - `NCE <https://portal.nce.ufrj.br>`_ - `UFRJ <https://ufrj.br/>`_.
 """
 import unittest
-from random import shuffle
+from random import choice, shuffle
 
 PECAS = 20
 CORES = 5
 EXPO = {2: 5, 3: 7, 4: 9}
+NOMES_CORES = {
+    0: "Cinza-azulado",
+    1: "Amarelo",
+    2: "Salmão",
+    3: "Marrom",
+    4: "Verde-água",
+}
+
+
+class TabuleiroJogador:
+    """Representa o estado individual de um jogador (linhas de modelo, penalidades e pontos)."""
+    def __init__(self, nome):
+        self.nome = nome
+        self.linhas_modelo = [[] for _ in range(5)]
+        self.penalidades = []
+        self.pontos = 0
+
+    def linha_aceita_cor(self, idx_linha, cor):
+        linha = self.linhas_modelo[idx_linha]
+        capacidade = idx_linha + 1
+        if len(linha) >= capacidade:
+            return False
+        if linha and linha[0] != cor:
+            return False
+        return True
+
+    def adicionar_pecas_na_linha(self, idx_linha, pecas):
+        capacidade = idx_linha + 1
+        espaco_livre = capacidade - len(self.linhas_modelo[idx_linha])
+        self.linhas_modelo[idx_linha].extend(pecas[:espaco_livre])
+        self.penalidades.extend(pecas[espaco_livre:])
 
 
 class Facade:
@@ -33,8 +65,19 @@ class Facade:
         self.centro = []
         self.conjunto = []
         self.discos = []
-        self.linhas_modelo = [[] for _ in range(5)]
-        self.penalidades = []
+
+        self.humano = TabuleiroJogador("Você")
+        self.computador = TabuleiroJogador("Computador")
+        self.ultimo_log = "Sua vez: clique em um azulejo nos expositores."
+
+    # Propriedades de compatibilidade para manter acesso direto ao tabuleiro do humano
+    @property
+    def linhas_modelo(self):
+        return self.humano.linhas_modelo
+
+    @property
+    def penalidades(self):
+        return self.humano.penalidades
 
     def inicia_fabrica(self):
         """ Embaralha os ladrilhos e adiciona na fábrica. """
@@ -63,42 +106,66 @@ class Facade:
         ]
         return self.discos
 
-    def executar_jogada_expositor(self, idx_disco, cor_escolhida, idx_linha):
-        """Move TODAS as pecas da cor escolhida juntas para a linha e as demais cores para o centro."""
-        pecas_disco = self.discos[idx_disco]
-        if not pecas_disco:
+    def _aplicar_jogada_disco(self, jogador, idx_disco, cor_alvo, idx_linha):
+        """Executa a coleta em um disco para qualquer jogador (humano ou computador)."""
+        pecas_disco = [int(c) for c in self.discos[idx_disco]]
+        if not pecas_disco or cor_alvo not in pecas_disco:
+            return False
+        if not jogador.linha_aceita_cor(idx_linha, cor_alvo):
             return False
 
-        cor_alvo = int(cor_escolhida)
-        pecas_normalizadas = [int(c) for c in pecas_disco]
+        selecionados = [c for c in pecas_disco if c == cor_alvo]
+        excedentes_centro = [c for c in pecas_disco if c != cor_alvo]
 
-        if cor_alvo not in pecas_normalizadas:
-            return False
-
-        # Impede misturar cores diferentes na mesma linha de modelo
-        linha_atual = self.linhas_modelo[idx_linha]
-        if linha_atual and linha_atual[0] != cor_alvo:
-            return False
-
-        # 1. TODAS as pecas da cor escolhida ficam juntas
-        selecionados = [c for c in pecas_normalizadas if c == cor_alvo]
-        # Apenas as OUTRAS cores vao para o centro da mesa
-        excedentes_centro = [c for c in pecas_normalizadas if c != cor_alvo]
-
-        # 2. Esvazia o disco e manda apenas as outras cores ao centro
         self.discos[idx_disco] = []
         self.centro.extend(excedentes_centro)
+        jogador.adicionar_pecas_na_linha(idx_linha, selecionados)
+        return len(selecionados)
 
-        # 3. Coloca o grupo todo na linha de modelo (se sobrar alguma da cor escolhida, cai nas penalidades)
-        capacidade = idx_linha + 1
-        espaco_livre = capacidade - len(self.linhas_modelo[idx_linha])
+    def executar_jogada_expositor(self, idx_disco, cor_escolhida, idx_linha):
+        """Executa a jogada do humano e em seguida aciona o turno automático do computador."""
+        cor_alvo = int(cor_escolhida)
+        qtd_humano = self._aplicar_jogada_disco(self.humano, idx_disco, cor_alvo, idx_linha)
+        if not qtd_humano:
+            return False
 
-        entram_na_linha = selecionados[:espaco_livre]
-        sobra_para_chao = selecionados[espaco_livre:]
-
-        self.linhas_modelo[idx_linha].extend(entram_na_linha)
-        self.penalidades.extend(sobra_para_chao)
+        msg_pc = self.jogar_turno_computador()
+        self.ultimo_log = (
+            f"Você pegou {qtd_humano}x {NOMES_CORES[cor_alvo]} (linha {idx_linha + 1}). {msg_pc}"
+        )
         return True
+
+    def jogar_turno_computador(self):
+        """IA simples: escolhe um disco com peças, uma cor disponível e a melhor linha válida."""
+        discos_ativos = [
+            (idx, pecas) for idx, pecas in enumerate(self.discos) if pecas
+        ]
+        if not discos_ativos:
+            return "Todos os expositores estão vazios!"
+
+        idx_disco, pecas_disco = choice(discos_ativos)
+        cor_pc = int(choice(pecas_disco))
+        qtd_pc = sum(1 for c in pecas_disco if int(c) == cor_pc)
+
+        # Tenta encontrar uma linha válida cujo tamanho seja próximo da quantidade coletada
+        linhas_validas = [
+            i for i in range(5) if self.computador.linha_aceita_cor(i, cor_pc)
+        ]
+
+        if linhas_validas:
+            # Prioriza a linha válida mais próxima da quantidade de peças para evitar sobras
+            melhor_linha = min(linhas_validas, key=lambda i: abs((i + 1 - len(self.computador.linhas_modelo[i])) - qtd_pc))
+            self._aplicar_jogada_disco(self.computador, idx_disco, cor_pc, melhor_linha)
+            return f"Computador pegou {qtd_pc}x {NOMES_CORES[cor_pc]} do disco {idx_disco + 1} para a linha {melhor_linha + 1}."
+
+        # Se nenhuma linha aceitar a cor, o computador joga diretamente nas próprias penalidades
+        pecas_norm = [int(c) for c in pecas_disco]
+        selecionados = [c for c in pecas_norm if c == cor_pc]
+        excedentes = [c for c in pecas_norm if c != cor_pc]
+        self.discos[idx_disco] = []
+        self.centro.extend(excedentes)
+        self.computador.penalidades.extend(selecionados)
+        return f"Computador pegou {qtd_pc}x {NOMES_CORES[cor_pc]} e enviou para as penalidades."
 
 
 from unittest import TestCase

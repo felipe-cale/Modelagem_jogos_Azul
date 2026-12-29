@@ -59,8 +59,8 @@ class TrilhoPontuacao:
 
         estilo_moldura = (
             "border-bottom: 2px solid #ccc; "
-            "padding-bottom: 1rem; "
-            "margin-bottom: 1.5rem;"
+            "padding-bottom: 0.75rem; "
+            "margin-bottom: 1rem;"
         )
         self.base = html.DIV(grade, style=estilo_moldura)
 
@@ -69,25 +69,25 @@ class TrilhoPontuacao:
 
 
 class TrilhoPenalidades:
-    """Representa a linha do chão (trilha de penalidades) na base do tabuleiro."""
+    """Representa a linha do chão (trilha de penalidades) de um jogador."""
     def __init__(self, penalidades=None, pecas_penalidade=None):
         if penalidades is None:
             penalidades = [-1, -1, -2, -2, -2, -3, -3]
         pecas_penalidade = pecas_penalidade or []
 
         estilo_etiqueta = (
-            "font-size: 0.75rem; "
+            "font-size: 0.7rem; "
             "font-weight: bold; "
             "color: #7b7265; "
-            "margin-bottom: 4px;"
+            "margin-bottom: 3px;"
         )
         estilo_slot = (
-            "width: 40px; "
-            "height: 40px; "
+            "width: 32px; "
+            "height: 32px; "
             "border: 1.5px dashed #d38377; "
             "border-radius: 4px; "
             "background-color: #f5efe6; "
-            "margin: 0 4px;"
+            "margin: 0 3px;"
         )
 
         colunas = []
@@ -95,7 +95,6 @@ class TrilhoPenalidades:
             etiqueta = html.DIV(str(valor), style=estilo_etiqueta)
             classe_cor = f" cor-{pecas_penalidade[idx]}" if idx < len(pecas_penalidade) else ""
             slot = html.DIV(
-                id=f"penalidade-{idx}",
                 Class=f"box p-0 m-0{classe_cor}",
                 style=estilo_slot,
             )
@@ -108,9 +107,9 @@ class TrilhoPenalidades:
 
         linha_slots = html.DIV(colunas, Class="is-flex is-justify-content-center")
         estilo_moldura = (
-            "border-top: 2px solid #ccc; "
-            "padding-top: 1rem; "
-            "margin-top: 1.5rem;"
+            "border-top: 1px solid #ccc; "
+            "padding-top: 0.6rem; "
+            "margin-top: 0.6rem;"
         )
         self.base = html.DIV(linha_slots, style=estilo_moldura)
 
@@ -119,23 +118,25 @@ class TrilhoPenalidades:
 
 
 class PorLadrilhos:
-    def __init__(self, completo=False, linhas_modelo=None, ao_clicar_linha=None):
+    def __init__(self, completo=False, linhas_modelo=None, ao_clicar_linha=None, com_borda=True):
         self.linhas_modelo = linhas_modelo or [[] for _ in range(5)]
         self.ao_clicar_linha = ao_clicar_linha
-        ladrilhos = "column is-third is-flex is-flex-direction-column is-align-items-flex-end pr-5"
-        ladrilhos_style = "border-right: 2px solid #ccc;"
-        dentro = html.DIV(self.dentro(completo), Class="columns is-mobile")
+        ladrilhos = "column is-half is-flex is-flex-direction-column is-align-items-center px-2"
+        ladrilhos_style = "border-right: 1px solid #ccc;" if com_borda else ""
+        dentro = html.DIV(self.dentro(completo), Class="columns is-mobile m-0")
         self.base = html.DIV(dentro, Class=ladrilhos, style=ladrilhos_style)
 
     def dentro(self, completo=False):
-        ass = "column is-third is-flex is-flex-direction-column-reverse is-align-items-flex-end pr-5"
+        ass = "column is-flex is-flex-direction-column-reverse is-align-items-center p-0"
 
         def ladrilhos(classe_cor, idx_linha_real):
-            estilo_cursor = "cursor: pointer;" if not completo else ""
-            ld = html.DIV(Class=f"box p-0 m-1 tile-slot {classe_cor}", style=estilo_cursor)
+            estilo_slot = "width: 32px; height: 32px; border-radius: 4px;"
+            if not completo and self.ao_clicar_linha:
+                estilo_slot += " cursor: pointer;"
+            ld = html.DIV(Class=f"box p-0 m-1 {classe_cor}", style=estilo_slot)
             if not completo and self.ao_clicar_linha:
                 ld.bind("click", lambda ev, linha=idx_linha_real: self.ao_clicar_linha(linha))
-            return html.DIV(ld, Class="is-flex mb-2")
+            return html.DIV(ld, Class="is-flex mb-1")
 
         def col(idx_col, siz=5):
             qtd = 5 if completo else (5 - siz + 1)
@@ -161,9 +162,46 @@ class PorLadrilhos:
         return self.base
 
 
+class TabuleiroIndividual:
+    """Agrupa escada de modelo, parede e penalidades de um jogador específico."""
+    def __init__(self, jogador, interativo=False, ao_clicar_linha=None):
+        titulo_cor = "#5c492c" if interativo else "#6b6359"
+        cabecalho = html.DIV(
+            f"Tabuleiro: {jogador.nome}",
+            style=(
+                f"font-weight: bold; color: {titulo_cor}; text-align: center; "
+                "margin-bottom: 0.5rem; font-size: 0.95rem;"
+            ),
+        )
+        escada = PorLadrilhos(
+            linhas_modelo=jogador.linhas_modelo,
+            ao_clicar_linha=ao_clicar_linha if interativo else None,
+            com_borda=True,
+        ).monta()
+        parede = PorLadrilhos(completo=True, com_borda=False).monta()
+        grade_dupla = html.DIV([escada, parede], Class="columns is-mobile m-0")
+        penalidades = TrilhoPenalidades(pecas_penalidade=jogador.penalidades).monta()
+
+        estilo_card = (
+            "background-color: rgba(245, 239, 230, 0.45); "
+            "border: 1.5px solid #bfa582; "
+            "border-radius: 8px; "
+            "padding: 0.75rem; "
+            "margin: 0 0.5rem;"
+        )
+        self.base = html.DIV(
+            [cabecalho, grade_dupla, penalidades],
+            Class="column",
+            style=estilo_card,
+        )
+
+    def monta(self):
+        return self.base
+
+
 class CentroMesa:
     """Representa a área circular central onde ficam os ladrilhos descartados."""
-    def __init__(self, tamanho=180):
+    def __init__(self, tamanho=165):
         estilo_centro = (
             "position: absolute; "
             "left: 50%; "
@@ -191,23 +229,22 @@ class Expositor:
     def __init__(self, qtd_discos=5, pecas_discos=None, pecas_centro=None, selecao=None, ao_clicar_peca=None):
         self.ao_clicar_peca = ao_clicar_peca
         self.selecao = selecao
-        estilo_coluna = "column is-third is-flex is-flex-direction-column is-align-items-center is-justify-content-center pr-5"
-        borda_direita = "border-right: 2px solid #ccc;"
+        estilo_coluna = "is-flex is-flex-direction-column is-align-items-center is-justify-content-center mb-4"
 
-        tamanho_arena = 440
-        raio = 175
+        tamanho_arena = 390
+        raio = 152
         estilo_arena = f"position: relative; width: {tamanho_arena}px; height: {tamanho_arena}px;"
 
         centro = CentroMesa().monta()
         for cor in (pecas_centro or []):
             centro <= html.DIV(
                 Class=f"box p-0 m-1 cor-{cor}",
-                style="width: 24px; height: 24px; border-radius: 3px;"
+                style="width: 22px; height: 22px; border-radius: 3px;"
             )
 
         elementos = [centro] + self.dentro(qtd_discos, tamanho_arena, raio, pecas_discos)
         arena_circular = html.DIV(elementos, style=estilo_arena)
-        self.base = html.DIV(arena_circular, Class=estilo_coluna, style=borda_direita)
+        self.base = html.DIV(arena_circular, Class=estilo_coluna)
 
     def dentro(self, qtd_discos, tamanho_arena, raio, pecas_discos=None):
         centro = tamanho_arena / 2
@@ -216,9 +253,9 @@ class Expositor:
             classe_cor = f"cor-{cor}" if cor is not None else "has-background-white"
             selecionado = self.selecao == (idx_disco, cor) and cor is not None
             borda_sel = "outline: 3px solid #222; transform: scale(1.1); " if selecionado else ""
-            estilo = f"cursor: pointer; {borda_sel}" if cor is not None else ""
+            estilo = f"width: 34px; height: 34px; border-radius: 4px; cursor: pointer; {borda_sel}" if cor is not None else ""
 
-            peca_div = html.DIV(Class=f"box p-0 m-1 tile-slot {classe_cor}", style=estilo)
+            peca_div = html.DIV(Class=f"box p-0 m-1 {classe_cor}", style=estilo)
             if cor is not None and self.ao_clicar_peca:
                 peca_div.bind("click", lambda ev, d=idx_disco, c=cor: self.ao_clicar_peca(d, c))
             return peca_div
@@ -235,9 +272,9 @@ class Expositor:
                 "position: absolute; "
                 f"left: {x:.1f}px; top: {y:.1f}px; "
                 "transform: translate(-50%, -50%); "
-                "width: 124px; height: 124px; "
+                "width: 112px; height: 112px; "
                 "border-radius: 50%; border: 2px solid #8c6d3f; "
-                "background-color: #c29b61; padding: 14px;"
+                "background-color: #c29b61; padding: 12px;"
             )
             return html.DIV(
                 conteudo,
@@ -275,7 +312,7 @@ class AzulGUI:
         self.atualizar_tela()
 
     def escolher_linha_modelo(self, idx_linha):
-        """2º clique: envia as peças da cor selecionada para a linha e os excedentes ao centro."""
+        """2º clique: executa a jogada do humano e aciona automaticamente o turno do computador."""
         if self.selecao is None:
             return
         idx_disco, cor = self.selecao
@@ -288,25 +325,37 @@ class AzulGUI:
         tabuleiro.clear()
 
         trilho = TrilhoPontuacao().monta()
-        part = Expositor(
+        barra_status = html.DIV(
+            self.facade.ultimo_log,
+            style=(
+                "background-color: #f5efe6; border: 1px solid #8c6d3f; "
+                "border-radius: 6px; padding: 0.5rem 1rem; margin-bottom: 1rem; "
+                "text-align: center; font-weight: bold; color: #5c492c; font-size: 0.9rem;"
+            ),
+        )
+        expositores = Expositor(
             qtd_discos=len(self.facade.discos),
             pecas_discos=self.facade.discos,
             pecas_centro=self.facade.centro,
             selecao=self.selecao,
             ao_clicar_peca=self.selecionar_peca_expositor,
         ).monta()
-        part2 = PorLadrilhos(
-            linhas_modelo=self.facade.linhas_modelo,
+
+        tab_humano = TabuleiroIndividual(
+            self.facade.humano,
+            interativo=True,
             ao_clicar_linha=self.escolher_linha_modelo,
         ).monta()
-        part3 = PorLadrilhos(completo=True).monta()
-        penalidades = TrilhoPenalidades(pecas_penalidade=self.facade.penalidades).monta()
+        tab_computador = TabuleiroIndividual(
+            self.facade.computador,
+            interativo=False,
+        ).monta()
 
-        tabu_box = html.DIV([part, part2, part3], Class="columns is-mobile")
+        area_jogadores = html.DIV([tab_humano, tab_computador], Class="columns is-mobile")
         area_jogo = html.DIV(
-            [trilho, tabu_box, penalidades],
+            [trilho, barra_status, expositores, area_jogadores],
             Class="container",
-            style="max-width: 950px;",
+            style="max-width: 1100px;",
         )
         tabuleiro <= area_jogo
 
