@@ -24,10 +24,12 @@ from browser import document, html, timer  # type: ignore[PyUnresolvedReferences
 
 
 class TrilhoPontuacao:
-    """Representa o trilho de pontuação 5x20 (numerado de 1 a 100) com marcadores dos jogadores."""
+    """Representa o trilho de pontuação 5x20 (numerado de 1 a 100) com casas coloridas por jogador."""
     def __init__(self, linhas=5, colunas=20, pontos_humano=0, pontos_pc=0):
+        cor_humano = "#1f5c99"
+        cor_pc = "#b83a2d"
+
         estilo_casa = (
-            "position: relative; "
             "width: 34px; "
             "height: 28px; "
             "border: 1px solid #8c6d3f; "
@@ -47,44 +49,43 @@ class TrilhoPontuacao:
             celulas = []
             for col in range(colunas):
                 numero = linha * colunas + col + 1
-                estilo_atual = estilo_casa_destaque if numero % 5 == 0 else estilo_casa
-                conteudo = [html.SPAN(str(numero))]
+                tem_humano = pontos_humano == numero
+                tem_pc = pontos_pc == numero
 
-                marcadores = []
-                if pontos_humano == numero:
-                    marcadores.append(
-                        html.SPAN(
-                            title=f"Você: {pontos_humano} pts",
-                            style=(
-                                "width: 9px; height: 9px; border-radius: 50%; "
-                                "background-color: #1f5c99; border: 1.5px solid #fff; "
-                                "display: inline-block; margin: 0 1px;"
-                            ),
-                        )
+                if tem_humano and tem_pc:
+                    estilo_atual = (
+                        estilo_casa
+                        + f"background: linear-gradient(135deg, {cor_humano} 50%, {cor_pc} 50%); "
+                        "border: 1.5px solid #2b2113; "
+                        "color: #ffffff; "
+                        "text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);"
                     )
-                if pontos_pc == numero:
-                    marcadores.append(
-                        html.SPAN(
-                            title=f"Computador: {pontos_pc} pts",
-                            style=(
-                                "width: 9px; height: 9px; border-radius: 50%; "
-                                "background-color: #b83a2d; border: 1.5px solid #fff; "
-                                "display: inline-block; margin: 0 1px;"
-                            ),
-                        )
+                    titulo = f"Empate: Você e Computador ({numero} pts)"
+                elif tem_humano:
+                    estilo_atual = (
+                        estilo_casa
+                        + f"background-color: {cor_humano}; "
+                        "border: 1.5px solid #13385e; "
+                        "color: #ffffff;"
                     )
-                if marcadores:
-                    conteudo.append(
-                        html.DIV(
-                            marcadores,
-                            style="position: absolute; bottom: 1px; right: 2px; line-height: 0;",
-                        )
+                    titulo = f"Você: {pontos_humano} pts"
+                elif tem_pc:
+                    estilo_atual = (
+                        estilo_casa
+                        + f"background-color: {cor_pc}; "
+                        "border: 1.5px solid #752219; "
+                        "color: #ffffff;"
                     )
+                    titulo = f"Computador: {pontos_pc} pts"
+                else:
+                    estilo_atual = estilo_casa_destaque if numero % 5 == 0 else estilo_casa
+                    titulo = f"{numero} pts"
 
                 celulas.append(
                     html.DIV(
-                        conteudo,
+                        str(numero),
                         id=f"ponto-{numero}",
+                        title=titulo,
                         Class="is-flex is-justify-content-center is-align-items-center",
                         style=estilo_atual,
                     )
@@ -94,12 +95,30 @@ class TrilhoPontuacao:
         legenda = html.DIV(
             [
                 html.SPAN(
-                    f"● Você: {pontos_humano} pts",
-                    style="color: #1f5c99; font-weight: bold; font-size: 0.8rem; margin-right: 1.2rem;",
+                    [
+                        html.SPAN(
+                            style=(
+                                f"display: inline-block; width: 11px; height: 11px; "
+                                f"background-color: {cor_humano}; border-radius: 2px; "
+                                "margin-right: 5px; vertical-align: middle;"
+                            )
+                        ),
+                        f"Você: {pontos_humano} pts",
+                    ],
+                    style=f"color: {cor_humano}; font-weight: bold; font-size: 0.8rem; margin-right: 1.2rem;",
                 ),
                 html.SPAN(
-                    f"● Computador: {pontos_pc} pts",
-                    style="color: #b83a2d; font-weight: bold; font-size: 0.8rem;",
+                    [
+                        html.SPAN(
+                            style=(
+                                f"display: inline-block; width: 11px; height: 11px; "
+                                f"background-color: {cor_pc}; border-radius: 2px; "
+                                "margin-right: 5px; vertical-align: middle;"
+                            )
+                        ),
+                        f"Computador: {pontos_pc} pts",
+                    ],
+                    style=f"color: {cor_pc}; font-weight: bold; font-size: 0.8rem;",
                 ),
             ],
             style="text-align: center; margin-top: 0.35rem;",
