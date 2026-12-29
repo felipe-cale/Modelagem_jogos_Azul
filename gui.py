@@ -238,13 +238,13 @@ class AzulGUI:
     document = document
     html = html
 
-    def monta(self, completo=True):
-        self.facade = Facade(self, jogadores=2)
-        pecas_discos = self.facade.sortear_para_expositores(qtd_discos=5)
+    def monta(self, completo=True, jogadores=2):
+        self.facade = Facade(self, jogadores=jogadores)
+        pecas_discos = self.facade.sortear_para_expositores()
 
         tabuleiro = self.document.body
         trilho = TrilhoPontuacao().monta()
-        part = Expositor(qtd_discos=5, pecas_discos=pecas_discos).monta()
+        part = Expositor(qtd_discos=len(pecas_discos), pecas_discos=pecas_discos).monta()
         part2 = PorLadrilhos().monta()
         part3 = PorLadrilhos(completo=True).monta()
         penalidades = TrilhoPenalidades().monta()
@@ -256,6 +256,7 @@ class AzulGUI:
             style="max-width: 950px;",
         )
         tabuleiro <= area_jogo
+
 
 
 

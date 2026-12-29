@@ -20,7 +20,6 @@ from random import shuffle
 
 PECAS = 20
 CORES = 5
-#EXPO = [1,2,3,4,5, 7, 9]
 EXPO = {2: 5, 3: 7, 4: 9}
 
 class Facade:
@@ -54,11 +53,11 @@ class Facade:
     def escolhe_linha_do_modelo(self, linha):
         pass
 
-    def sortear_para_expositores(self, qtd_discos=5):
-        """Retira 4 peças aleatórias da fábrica para cada disco expositor."""
+    def sortear_para_expositores(self):
+        """Retira 4 peças aleatórias da fábrica para cada disco expositor do jogo."""
         return [
             [int(self.fabrica.pop().split("_")[1]) for _ in range(4)]
-            for _ in range(qtd_discos)
+            for _ in range(self.expo)
         ]
 
     """Outras funcionalidades do Facade:"""
