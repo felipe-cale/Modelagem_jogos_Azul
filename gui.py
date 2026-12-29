@@ -93,11 +93,25 @@ class TrilhoPenalidades:
         colunas = []
         for idx, valor in enumerate(penalidades):
             etiqueta = html.DIV(str(valor), style=estilo_etiqueta)
-            classe_cor = f" cor-{pecas_penalidade[idx]}" if idx < len(pecas_penalidade) else ""
-            slot = html.DIV(
-                Class=f"box p-0 m-0{classe_cor}",
-                style=estilo_slot,
-            )
+            item = pecas_penalidade[idx] if idx < len(pecas_penalidade) else None
+
+            if item == "primeiro":
+                slot = html.DIV(
+                    "1º",
+                    Class="box p-0 m-0 is-flex is-justify-content-center is-align-items-center",
+                    style=(
+                        estilo_slot
+                        + "background-color: #ffffff; border: 1.5px solid #5c492c; "
+                        "font-weight: bold; font-size: 0.75rem; color: #5c492c;"
+                    ),
+                )
+            else:
+                classe_cor = f" cor-{item}" if item is not None else ""
+                slot = html.DIV(
+                    Class=f"box p-0 m-0{classe_cor}",
+                    style=estilo_slot,
+                )
+
             colunas.append(
                 html.DIV(
                     [etiqueta, slot],
@@ -226,7 +240,15 @@ class CentroMesa:
 
 class Expositor:
     """Organiza os discos expositores em círculo ao redor do centro de mesa."""
-    def __init__(self, qtd_discos=5, pecas_discos=None, pecas_centro=None, selecao=None, ao_clicar_peca=None):
+    def __init__(
+        self,
+        qtd_discos=5,
+        pecas_discos=None,
+        pecas_centro=None,
+        ficha_primeiro=True,
+        selecao=None,
+        ao_clicar_peca=None,
+    ):
         self.ao_clicar_peca = ao_clicar_peca
         self.selecao = selecao
         estilo_coluna = "is-flex is-flex-direction-column is-align-items-center is-justify-content-center mb-4"
@@ -236,11 +258,27 @@ class Expositor:
         estilo_arena = f"position: relative; width: {tamanho_arena}px; height: {tamanho_arena}px;"
 
         centro = CentroMesa().monta()
-        for cor in (pecas_centro or []):
+        if ficha_primeiro:
             centro <= html.DIV(
-                Class=f"box p-0 m-1 cor-{cor}",
-                style="width: 22px; height: 22px; border-radius: 3px;"
+                "1º",
+                Class="box p-0 m-1 is-flex is-justify-content-center is-align-items-center",
+                style=(
+                    "width: 24px; height: 24px; border-radius: 50%; "
+                    "background-color: #ffffff; border: 1.5px solid #5c492c; "
+                    "font-size: 0.65rem; font-weight: bold; color: #5c492c;"
+                ),
             )
+
+        for cor in (pecas_centro or []):
+            selecionado = self.selecao == ("centro", None, cor)
+            borda_sel = "outline: 3px solid #222; transform: scale(1.15); " if selecionado else ""
+            peca_centro = html.DIV(
+                Class=f"box p-0 m-1 cor-{cor}",
+                style=f"width: 24px; height: 24px; border-radius: 3px; cursor: pointer; {borda_sel}",
+            )
+            if self.ao_clicar_peca:
+                peca_centro.bind("click", lambda ev, c=cor: self.ao_clicar_peca("centro", None, c))
+            centro <= peca_centro
 
         elementos = [centro] + self.dentro(qtd_discos, tamanho_arena, raio, pecas_discos)
         arena_circular = html.DIV(elementos, style=estilo_arena)
@@ -251,13 +289,13 @@ class Expositor:
 
         def ladrilho(idx_disco, cor=None):
             classe_cor = f"cor-{cor}" if cor is not None else "has-background-white"
-            selecionado = self.selecao == (idx_disco, cor) and cor is not None
+            selecionado = self.selecao == ("disco", idx_disco, cor) and cor is not None
             borda_sel = "outline: 3px solid #222; transform: scale(1.1); " if selecionado else ""
             estilo = f"width: 34px; height: 34px; border-radius: 4px; cursor: pointer; {borda_sel}" if cor is not None else ""
 
             peca_div = html.DIV(Class=f"box p-0 m-1 {classe_cor}", style=estilo)
             if cor is not None and self.ao_clicar_peca:
-                peca_div.bind("click", lambda ev, d=idx_disco, c=cor: self.ao_clicar_peca(d, c))
+                peca_div.bind("click", lambda ev, d=idx_disco, c=cor: self.ao_clicar_peca("disco", d, c))
             return peca_div
 
         def disco(idx_disco, x, y, cores_disco):
@@ -307,19 +345,19 @@ class AzulGUI:
         self.aguardando_pc = False
         self.atualizar_tela()
 
-    def selecionar_peca_expositor(self, idx_disco, cor):
-        """1º clique: marca o disco e a cor escolhida pelo jogador (bloqueado na vez do PC)."""
+    def selecionar_peca_expositor(self, origem, idx_disco, cor):
+        """1º clique: marca a origem ('disco' ou 'centro'), o índice e a cor escolhida."""
         if self.aguardando_pc:
             return
-        self.selecao = (idx_disco, cor)
+        self.selecao = (origem, idx_disco, cor)
         self.atualizar_tela()
 
     def escolher_linha_modelo(self, idx_linha):
         """2º clique: aplica a jogada do humano imediatamente e agenda o PC para daqui a 2s."""
         if self.aguardando_pc or self.selecao is None:
             return
-        idx_disco, cor = self.selecao
-        if self.facade.executar_jogada_humano(idx_disco, cor, idx_linha):
+        origem, idx_disco, cor = self.selecao
+        if self.facade.executar_jogada_humano(origem, idx_disco, cor, idx_linha):
             self.selecao = None
             self.aguardando_pc = True
             self.atualizar_tela()
@@ -348,6 +386,7 @@ class AzulGUI:
             qtd_discos=len(self.facade.discos),
             pecas_discos=self.facade.discos,
             pecas_centro=self.facade.centro,
+            ficha_primeiro=self.facade.ficha_primeiro_no_centro,
             selecao=self.selecao,
             ao_clicar_peca=self.selecionar_peca_expositor,
         ).monta()
