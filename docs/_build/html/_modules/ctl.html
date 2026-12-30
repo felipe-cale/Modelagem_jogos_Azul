@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ctl &#8212; Documentação Azul 26.12</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=27fed22d" />
+    <script src="../_static/documentation_options.js?v=655c19a6"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/translations.js?v=71a39b36"></script>
+    <link rel="index" title="Índice" href="../genindex.html" />
+    <link rel="search" title="Buscar" href="../search.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Código-fonte para ctl</h1><div class="highlight"><pre>
+<span></span><span class="sd">""" Request controller.</span>
+
+<span class="sd">Classes neste módulo:</span>
+<span class="sd">    - :py:class:`TabuleiroJogador` guarda o estado individual de cada jogador.</span>
+<span class="sd">    - :py:class:`Facade` interface única entre a GUI e as regras do jogo.</span>
+
+<span class="sd">.. codeauthor:: Carlo Oliveira &lt;carlo@nce.ufrj.br&gt;</span>
+
+<span class="sd">Changelog</span>
+<span class="sd">---------</span>
+<span class="sd">.. versionadded::    26.11</span>
+<span class="sd">   |br| Initial class implementation (30).</span>
+
+<span class="sd">|   **Open Source Notification:** This file is part of open source program **Azul**</span>
+<span class="sd">|   **Copyright © 2026  Carlo Oliveira** &lt;carlo@nce.ufrj.br&gt;,</span>
+<span class="sd">|   **SPDX-License-Identifier:** `GNU General Public License v3.0 or later &lt;https://is.gd/3Udt&gt;`_.</span>
+<span class="sd">|   `Labase &lt;https://labase.github.io/&gt;`_ - `NCE &lt;https://portal.nce.ufrj.br&gt;`_ - `UFRJ &lt;https://ufrj.br/&gt;`_.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">shuffle</span><span class="p">,</span> <span class="n">choice</span>
+
+<span class="n">PECAS</span> <span class="o">=</span> <span class="mi">20</span>
+<span class="n">CORES</span> <span class="o">=</span> <span class="mi">5</span>
+<span class="n">EXPO</span> <span class="o">=</span> <span class="p">{</span><span class="mi">2</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="mi">9</span><span class="p">}</span>
+<span class="n">VALORES_PENALIDADE</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">]</span>
+<span class="n">NOMES_CORES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">0</span><span class="p">:</span> <span class="s2">"Azul"</span><span class="p">,</span>
+    <span class="mi">1</span><span class="p">:</span> <span class="s2">"Amarelo"</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">:</span> <span class="s2">"Vermelho"</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">:</span> <span class="s2">"Preto"</span><span class="p">,</span>
+    <span class="mi">4</span><span class="p">:</span> <span class="s2">"Branco"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="TabuleiroJogador">
+<a class="viewcode-back" href="../ctl.html#ctl.TabuleiroJogador">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TabuleiroJogador</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Representa o tabuleiro individual de um jogador (linhas de modelo, parede e penalidades)."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nome</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nome</span> <span class="o">=</span> <span class="n">nome</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">linhas_modelo</span> <span class="o">=</span> <span class="p">[[]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parede</span> <span class="o">=</span> <span class="p">[[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="mi">5</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">penalidades</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">descarte</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pontos</span> <span class="o">=</span> <span class="mi">0</span>
+
+<div class="viewcode-block" id="TabuleiroJogador.coluna_da_cor">
+<a class="viewcode-back" href="../ctl.html#ctl.TabuleiroJogador.coluna_da_cor">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">coluna_da_cor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">idx_linha</span><span class="p">,</span> <span class="n">cor_alvo</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Retorna a coluna (0..4) correspondente à cor na linha da parede."""</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">idx_linha</span> <span class="o">+</span> <span class="n">cor_alvo</span><span class="p">)</span> <span class="o">%</span> <span class="mi">5</span></div>
+
+
+<div class="viewcode-block" id="TabuleiroJogador.linha_aceita_cor">
+<a class="viewcode-back" href="../ctl.html#ctl.TabuleiroJogador.linha_aceita_cor">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">linha_aceita_cor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">idx_linha</span><span class="p">,</span> <span class="n">cor_alvo</span><span class="p">):</span>
+        <span class="n">linha_atual</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">linhas_modelo</span><span class="p">[</span><span class="n">idx_linha</span><span class="p">]</span>
+        <span class="n">capacidade</span> <span class="o">=</span> <span class="n">idx_linha</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">linha_atual</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">capacidade</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="n">linha_atual</span> <span class="ow">and</span> <span class="n">linha_atual</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">cor_alvo</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">col_parede</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">coluna_da_cor</span><span class="p">(</span><span class="n">idx_linha</span><span class="p">,</span> <span class="n">cor_alvo</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">parede</span><span class="p">[</span><span class="n">idx_linha</span><span class="p">][</span><span class="n">col_parede</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="TabuleiroJogador.adicionar_pecas_na_linha">
+<a class="viewcode-back" href="../ctl.html#ctl.TabuleiroJogador.adicionar_pecas_na_linha">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">adicionar_pecas_na_linha</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">idx_linha</span><span class="p">,</span> <span class="n">pecas</span><span class="p">):</span>
+        <span class="n">capacidade</span> <span class="o">=</span> <span class="n">idx_linha</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">vagas</span> <span class="o">=</span> <span class="n">capacidade</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">linhas_modelo</span><span class="p">[</span><span class="n">idx_linha</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">linhas_modelo</span><span class="p">[</span><span class="n">idx_linha</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">pecas</span><span class="p">[:</span><span class="n">vagas</span><span class="p">])</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pecas</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">vagas</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">penalidades</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">pecas</span><span class="p">[</span><span class="n">vagas</span><span class="p">:])</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_pontuar_azulejo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">linha</span><span class="p">,</span> <span class="n">col</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Calcula os pontos de adjacência horizontal e vertical de um azulejo recém-assentado."""</span>
+        <span class="n">horiz</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">col</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">c</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">parede</span><span class="p">[</span><span class="n">linha</span><span class="p">][</span><span class="n">c</span><span class="p">]:</span>
+            <span class="n">horiz</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">c</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">col</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">c</span> <span class="o">&lt;</span> <span class="mi">5</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">parede</span><span class="p">[</span><span class="n">linha</span><span class="p">][</span><span class="n">c</span><span class="p">]:</span>
+            <span class="n">horiz</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">c</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="n">vert</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">linha</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">r</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">parede</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">col</span><span class="p">]:</span>
+            <span class="n">vert</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">r</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">linha</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">r</span> <span class="o">&lt;</span> <span class="mi">5</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">parede</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">col</span><span class="p">]:</span>
+            <span class="n">vert</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">r</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="k">if</span> <span class="n">horiz</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">vert</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">horiz</span> <span class="o">+</span> <span class="n">vert</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">horiz</span><span class="p">,</span> <span class="n">vert</span><span class="p">)</span>
+
+<div class="viewcode-block" id="TabuleiroJogador.assentar_uma_linha">
+<a class="viewcode-back" href="../ctl.html#ctl.TabuleiroJogador.assentar_uma_linha">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">assentar_uma_linha</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">idx_linha</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Assenta 1 linha específica na parede, atualiza os pontos e retorna o ganho."""</span>
+        <span class="n">capacidade</span> <span class="o">=</span> <span class="n">idx_linha</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">linha</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">linhas_modelo</span><span class="p">[</span><span class="n">idx_linha</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">linha</span><span class="p">)</span> <span class="o">!=</span> <span class="n">capacidade</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="n">cor</span> <span class="o">=</span> <span class="n">linha</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">col</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">coluna_da_cor</span><span class="p">(</span><span class="n">idx_linha</span><span class="p">,</span> <span class="n">cor</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parede</span><span class="p">[</span><span class="n">idx_linha</span><span class="p">][</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">ganho</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pontuar_azulejo</span><span class="p">(</span><span class="n">idx_linha</span><span class="p">,</span> <span class="n">col</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">capacidade</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">descarte</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">linha</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">linhas_modelo</span><span class="p">[</span><span class="n">idx_linha</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pontos</span> <span class="o">+=</span> <span class="n">ganho</span>
+        <span class="k">return</span> <span class="n">ganho</span><span class="p">,</span> <span class="n">cor</span></div>
+
+
+<div class="viewcode-block" id="TabuleiroJogador.aplicar_penalidades_rodada">
+<a class="viewcode-back" href="../ctl.html#ctl.TabuleiroJogador.aplicar_penalidades_rodada">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">aplicar_penalidades_rodada</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Desconta as penalidades da trilha do chão e limpa a trilha."""</span>
+        <span class="n">qtd_penalidades</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">penalidades</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">VALORES_PENALIDADE</span><span class="p">))</span>
+        <span class="n">perda</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">VALORES_PENALIDADE</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">qtd_penalidades</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">penalidades</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">item</span> <span class="o">!=</span> <span class="s2">"primeiro"</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">descarte</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">penalidades</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pontos</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pontos</span> <span class="o">-</span> <span class="n">perda</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">perda</span></div>
+
+
+<div class="viewcode-block" id="TabuleiroJogador.tem_linha_horizontal_completa">
+<a class="viewcode-back" href="../ctl.html#ctl.TabuleiroJogador.tem_linha_horizontal_completa">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">tem_linha_horizontal_completa</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Verifica condição de encerramento da partida (ao menos 1 linha cheia na parede)."""</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="nb">all</span><span class="p">(</span><span class="n">linha</span><span class="p">)</span> <span class="k">for</span> <span class="n">linha</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parede</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TabuleiroJogador.calcular_bonus_finais">
+<a class="viewcode-back" href="../ctl.html#ctl.TabuleiroJogador.calcular_bonus_finais">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calcular_bonus_finais</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Calcula bônus de fim de jogo: +2 linha completa, +7 coluna completa, +10 cor completa."""</span>
+        <span class="n">linhas_comp</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parede</span><span class="p">[</span><span class="n">r</span><span class="p">]))</span>
+        <span class="n">colunas_comp</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parede</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)))</span>
+        <span class="n">cores_comp</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">cor</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parede</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="bp">self</span><span class="o">.</span><span class="n">coluna_da_cor</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">cor</span><span class="p">)]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)):</span>
+                <span class="n">cores_comp</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">bonus</span> <span class="o">=</span> <span class="n">linhas_comp</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">colunas_comp</span> <span class="o">*</span> <span class="mi">7</span> <span class="o">+</span> <span class="n">cores_comp</span> <span class="o">*</span> <span class="mi">10</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pontos</span> <span class="o">+=</span> <span class="n">bonus</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"linhas"</span><span class="p">:</span> <span class="n">linhas_comp</span><span class="p">,</span>
+            <span class="s2">"colunas"</span><span class="p">:</span> <span class="n">colunas_comp</span><span class="p">,</span>
+            <span class="s2">"cores"</span><span class="p">:</span> <span class="n">cores_comp</span><span class="p">,</span>
+            <span class="s2">"bonus"</span><span class="p">:</span> <span class="n">bonus</span><span class="p">,</span>
+        <span class="p">}</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Facade">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Facade</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""handle gui requests"""</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">azul_gui</span><span class="p">,</span> <span class="n">jogadores</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">azul_gui</span> <span class="o">=</span> <span class="n">azul_gui</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fabrica</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inicia_fabrica</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">expo</span> <span class="o">=</span> <span class="n">EXPO</span><span class="p">[</span><span class="n">jogadores</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">expositores</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inicia_expositores</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">centro</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">conjunto</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">discos</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ficha_primeiro_no_centro</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">proximo_primeiro</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rodada</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">jogo_encerrado</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fila_apuracao</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">humano</span> <span class="o">=</span> <span class="n">TabuleiroJogador</span><span class="p">(</span><span class="s2">"Você"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">computador</span> <span class="o">=</span> <span class="n">TabuleiroJogador</span><span class="p">(</span><span class="s2">"Computador"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ultimo_log</span> <span class="o">=</span> <span class="s2">"Rodada 1 — Sua vez: clique em um azulejo nos expositores ou no centro."</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">linhas_modelo</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="o">.</span><span class="n">linhas_modelo</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">penalidades</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="o">.</span><span class="n">penalidades</span>
+
+<div class="viewcode-block" id="Facade.inicia_fabrica">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.inicia_fabrica">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">inicia_fabrica</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""" Embaralha os ladrilhos e adiciona na fábrica. """</span>
+        <span class="n">fabrica</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">peca</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">cor</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">peca</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">PECAS</span><span class="p">)</span> <span class="k">for</span> <span class="n">cor</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">CORES</span><span class="p">)]</span>
+        <span class="n">shuffle</span><span class="p">(</span><span class="n">fabrica</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">fabrica</span></div>
+
+
+<div class="viewcode-block" id="Facade.inicia_expositores">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.inicia_expositores">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">inicia_expositores</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""" Posiciona cada ladrilhos nos expositores e embaralha os mesmos."""</span>
+        <span class="n">expo</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"expo</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fabrica</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span><span class="si">}</span><span class="s2">#</span><span class="si">{</span><span class="n">pos</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">expo</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="k">for</span> <span class="n">expo</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">expo</span><span class="p">)]</span>
+        <span class="n">shuffle</span><span class="p">(</span><span class="n">expo</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">expo</span></div>
+
+
+<div class="viewcode-block" id="Facade.escolhe_ladrilho_exposto">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.escolhe_ladrilho_exposto">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">escolhe_ladrilho_exposto</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ladrilho</span><span class="p">,</span> <span class="n">expositor</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">conjunto</span> <span class="o">=</span> <span class="p">[</span><span class="n">exposto</span> <span class="k">for</span> <span class="n">exposto</span> <span class="ow">in</span> <span class="n">expositor</span> <span class="k">if</span> <span class="n">ladrilho</span> <span class="ow">in</span> <span class="n">exposto</span><span class="p">]</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="Facade.escolhe_linha_do_modelo">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.escolhe_linha_do_modelo">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">escolhe_linha_do_modelo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">linha</span><span class="p">):</span>
+        <span class="k">pass</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_puxar_peca_fabrica</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Retira 1 peça da fábrica; se acabar, reembaralha os descartes dos jogadores."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">fabrica</span><span class="p">:</span>
+            <span class="n">reaproveitadas</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">jogador</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">cor</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">jogador</span><span class="o">.</span><span class="n">descarte</span><span class="p">):</span>
+                    <span class="n">reaproveitadas</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"re</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">cor</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">jogador</span><span class="o">.</span><span class="n">descarte</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">if</span> <span class="n">reaproveitadas</span><span class="p">:</span>
+                <span class="n">shuffle</span><span class="p">(</span><span class="n">reaproveitadas</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">fabrica</span> <span class="o">=</span> <span class="n">reaproveitadas</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">fabrica</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fabrica</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+
+<div class="viewcode-block" id="Facade.sortear_para_expositores">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.sortear_para_expositores">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sortear_para_expositores</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Retira 4 peças aleatórias da fábrica para cada disco expositor e reinicia o centro."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">centro</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ficha_primeiro_no_centro</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">novos_discos</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">expo</span><span class="p">):</span>
+            <span class="n">disco</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+                <span class="n">peca</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_puxar_peca_fabrica</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">peca</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">disco</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">peca</span><span class="p">)</span>
+            <span class="n">novos_discos</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">disco</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">discos</span> <span class="o">=</span> <span class="n">novos_discos</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">discos</span></div>
+
+
+<div class="viewcode-block" id="Facade.mesa_vazia">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.mesa_vazia">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mesa_vazia</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Verifica se todos os discos expositores e o centro da mesa estão vazios."""</span>
+        <span class="k">return</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">centro</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">disco</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">disco</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discos</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Facade.preparar_apuracao_rodada">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.preparar_apuracao_rodada">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">preparar_apuracao_rodada</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Monta a fila passo a passo (peça por peça) para animar a ida à parede."""</span>
+        <span class="n">fila</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">jogador</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">idx_linha</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">jogador</span><span class="o">.</span><span class="n">linhas_modelo</span><span class="p">[</span><span class="n">idx_linha</span><span class="p">])</span> <span class="o">==</span> <span class="n">idx_linha</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">fila</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"assentar"</span><span class="p">,</span> <span class="n">jogador</span><span class="p">,</span> <span class="n">idx_linha</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">jogador</span><span class="o">.</span><span class="n">penalidades</span><span class="p">:</span>
+                <span class="n">fila</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"penalidade"</span><span class="p">,</span> <span class="n">jogador</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+        <span class="n">fila</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"concluir_rodada"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fila_apuracao</span> <span class="o">=</span> <span class="n">fila</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ultimo_log</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Fim da coleta da Rodada </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">rodada</span><span class="si">}</span><span class="s2">! Iniciando contagem da parede..."</span></div>
+
+
+<div class="viewcode-block" id="Facade.executar_proximo_passo_apuracao">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.executar_proximo_passo_apuracao">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">executar_proximo_passo_apuracao</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Executa 1 passo da apuração e retorna 'continuar', 'pc_inicia', 'humano_inicia' ou 'fim_jogo'."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">fila_apuracao</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_finalizar_rodada_e_avancar</span><span class="p">()</span>
+
+        <span class="n">acao</span><span class="p">,</span> <span class="n">jogador</span><span class="p">,</span> <span class="n">idx_linha</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fila_apuracao</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">acao</span> <span class="o">==</span> <span class="s2">"assentar"</span><span class="p">:</span>
+            <span class="n">ganho</span><span class="p">,</span> <span class="n">cor</span> <span class="o">=</span> <span class="n">jogador</span><span class="o">.</span><span class="n">assentar_uma_linha</span><span class="p">(</span><span class="n">idx_linha</span><span class="p">)</span>
+            <span class="n">nome_cor</span> <span class="o">=</span> <span class="n">NOMES_CORES</span><span class="p">[</span><span class="n">cor</span><span class="p">]</span> <span class="k">if</span> <span class="n">cor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ultimo_log</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">jogador</span><span class="o">.</span><span class="n">nome</span><span class="si">}</span><span class="s2"> assentou </span><span class="si">{</span><span class="n">nome_cor</span><span class="si">}</span><span class="s2"> na linha </span><span class="si">{</span><span class="n">idx_linha</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> da parede (+</span><span class="si">{</span><span class="n">ganho</span><span class="si">}</span><span class="s2"> pt</span><span class="si">{</span><span class="s1">'s'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">ganho</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="s2">)."</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="s2">"continuar"</span>
+
+        <span class="k">if</span> <span class="n">acao</span> <span class="o">==</span> <span class="s2">"penalidade"</span><span class="p">:</span>
+            <span class="n">perda</span> <span class="o">=</span> <span class="n">jogador</span><span class="o">.</span><span class="n">aplicar_penalidades_rodada</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ultimo_log</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">jogador</span><span class="o">.</span><span class="n">nome</span><span class="si">}</span><span class="s2"> descontou -</span><span class="si">{</span><span class="n">perda</span><span class="si">}</span><span class="s2"> pt</span><span class="si">{</span><span class="s1">'s'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">perda</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="s2"> de penalidades."</span>
+            <span class="k">return</span> <span class="s2">"continuar"</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_finalizar_rodada_e_avancar</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_finalizar_rodada_e_avancar</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Verifica se alguém completou linha horizontal; caso contrário, inicia a próxima rodada."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="o">.</span><span class="n">tem_linha_horizontal_completa</span><span class="p">()</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="o">.</span><span class="n">tem_linha_horizontal_completa</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">jogo_encerrado</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">bh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="o">.</span><span class="n">calcular_bonus_finais</span><span class="p">()</span>
+            <span class="n">bpc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="o">.</span><span class="n">calcular_bonus_finais</span><span class="p">()</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="o">.</span><span class="n">pontos</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="o">.</span><span class="n">pontos</span><span class="p">:</span>
+                <span class="n">vencedor</span> <span class="o">=</span> <span class="s2">"Você venceu a partida!"</span>
+            <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="o">.</span><span class="n">pontos</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="o">.</span><span class="n">pontos</span><span class="p">:</span>
+                <span class="n">vencedor</span> <span class="o">=</span> <span class="s2">"O Computador venceu a partida!"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">vencedor</span> <span class="o">=</span> <span class="s2">"Empate técnico!"</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ultimo_log</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"FIM DE JOGO! </span><span class="si">{</span><span class="n">vencedor</span><span class="si">}</span><span class="s2"> "</span>
+                <span class="sa">f</span><span class="s2">"Placar final — Você: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="o">.</span><span class="n">pontos</span><span class="si">}</span><span class="s2"> pts (bônus +</span><span class="si">{</span><span class="n">bh</span><span class="p">[</span><span class="s1">'bonus'</span><span class="p">]</span><span class="si">}</span><span class="s2">) | "</span>
+                <span class="sa">f</span><span class="s2">"Computador: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="o">.</span><span class="n">pontos</span><span class="si">}</span><span class="s2"> pts (bônus +</span><span class="si">{</span><span class="n">bpc</span><span class="p">[</span><span class="s1">'bonus'</span><span class="p">]</span><span class="si">}</span><span class="s2">)."</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="s2">"fim_jogo"</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">rodada</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">quem_comeca</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">proximo_primeiro</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">humano</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">proximo_primeiro</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sortear_para_expositores</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">quem_comeca</span> <span class="ow">is</span> <span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ultimo_log</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Rodada </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">rodada</span><span class="si">}</span><span class="s2"> — Computador pegou o 1º e abre a rodada..."</span>
+            <span class="k">return</span> <span class="s2">"pc_inicia"</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">ultimo_log</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Rodada </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">rodada</span><span class="si">}</span><span class="s2"> — Você começa! Escolha um azulejo."</span>
+        <span class="k">return</span> <span class="s2">"humano_inicia"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_aplicar_jogada_disco</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">jogador</span><span class="p">,</span> <span class="n">idx_disco</span><span class="p">,</span> <span class="n">cor_alvo</span><span class="p">,</span> <span class="n">idx_linha</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Executa a coleta em um disco (idx_linha == -1 envia direto para penalidades)."""</span>
+        <span class="n">pecas_disco</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discos</span><span class="p">[</span><span class="n">idx_disco</span><span class="p">]]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">pecas_disco</span> <span class="ow">or</span> <span class="n">cor_alvo</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">pecas_disco</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="n">idx_linha</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">jogador</span><span class="o">.</span><span class="n">linha_aceita_cor</span><span class="p">(</span><span class="n">idx_linha</span><span class="p">,</span> <span class="n">cor_alvo</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">selecionados</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">pecas_disco</span> <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="n">cor_alvo</span><span class="p">]</span>
+        <span class="n">excedentes_centro</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">pecas_disco</span> <span class="k">if</span> <span class="n">c</span> <span class="o">!=</span> <span class="n">cor_alvo</span><span class="p">]</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">discos</span><span class="p">[</span><span class="n">idx_disco</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">centro</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">excedentes_centro</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">idx_linha</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+            <span class="n">jogador</span><span class="o">.</span><span class="n">penalidades</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">selecionados</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">jogador</span><span class="o">.</span><span class="n">adicionar_pecas_na_linha</span><span class="p">(</span><span class="n">idx_linha</span><span class="p">,</span> <span class="n">selecionados</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">selecionados</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_aplicar_jogada_centro</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">jogador</span><span class="p">,</span> <span class="n">cor_alvo</span><span class="p">,</span> <span class="n">idx_linha</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Executa a coleta no centro (idx_linha == -1 envia direto para penalidades)."""</span>
+        <span class="n">pecas_centro</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">centro</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">pecas_centro</span> <span class="ow">or</span> <span class="n">cor_alvo</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">pecas_centro</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="n">idx_linha</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">jogador</span><span class="o">.</span><span class="n">linha_aceita_cor</span><span class="p">(</span><span class="n">idx_linha</span><span class="p">,</span> <span class="n">cor_alvo</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">selecionados</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">pecas_centro</span> <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="n">cor_alvo</span><span class="p">]</span>
+        <span class="n">restantes_centro</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">pecas_centro</span> <span class="k">if</span> <span class="n">c</span> <span class="o">!=</span> <span class="n">cor_alvo</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">ficha_primeiro_no_centro</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ficha_primeiro_no_centro</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">proximo_primeiro</span> <span class="o">=</span> <span class="n">jogador</span>
+            <span class="n">jogador</span><span class="o">.</span><span class="n">penalidades</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"primeiro"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">centro</span> <span class="o">=</span> <span class="n">restantes_centro</span>
+        <span class="k">if</span> <span class="n">idx_linha</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+            <span class="n">jogador</span><span class="o">.</span><span class="n">penalidades</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">selecionados</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">jogador</span><span class="o">.</span><span class="n">adicionar_pecas_na_linha</span><span class="p">(</span><span class="n">idx_linha</span><span class="p">,</span> <span class="n">selecionados</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">selecionados</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Facade.executar_jogada_humano">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.executar_jogada_humano">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">executar_jogada_humano</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">origem</span><span class="p">,</span> <span class="n">idx_disco</span><span class="p">,</span> <span class="n">cor_escolhida</span><span class="p">,</span> <span class="n">idx_linha</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Executa a jogada do humano; retorna 'fim_rodada', True (vez do PC) ou False."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">jogo_encerrado</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">cor_alvo</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">cor_escolhida</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">origem</span> <span class="o">==</span> <span class="s2">"disco"</span><span class="p">:</span>
+            <span class="n">qtd_humano</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aplicar_jogada_disco</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="p">,</span> <span class="n">idx_disco</span><span class="p">,</span> <span class="n">cor_alvo</span><span class="p">,</span> <span class="n">idx_linha</span><span class="p">)</span>
+            <span class="n">local_txt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"do disco </span><span class="si">{</span><span class="n">idx_disco</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">qtd_humano</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aplicar_jogada_centro</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">humano</span><span class="p">,</span> <span class="n">cor_alvo</span><span class="p">,</span> <span class="n">idx_linha</span><span class="p">)</span>
+            <span class="n">local_txt</span> <span class="o">=</span> <span class="s2">"do centro da mesa"</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">qtd_humano</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mesa_vazia</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">preparar_apuracao_rodada</span><span class="p">()</span>
+            <span class="k">return</span> <span class="s2">"fim_rodada"</span>
+
+        <span class="n">destino_txt</span> <span class="o">=</span> <span class="s2">"penalidades"</span> <span class="k">if</span> <span class="n">idx_linha</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"linha </span><span class="si">{</span><span class="n">idx_linha</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ultimo_log</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Você pegou </span><span class="si">{</span><span class="n">qtd_humano</span><span class="si">}</span><span class="s2">x </span><span class="si">{</span><span class="n">NOMES_CORES</span><span class="p">[</span><span class="n">cor_alvo</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">local_txt</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">destino_txt</span><span class="si">}</span><span class="s2">). "</span>
+            <span class="s2">"Computador pensando..."</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="Facade.executar_turno_computador">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.executar_turno_computador">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">executar_turno_computador</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Executa a jogada do computador; retorna 'fim_rodada' se esvaziou a mesa."""</span>
+        <span class="n">msg_pc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">jogar_turno_computador</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mesa_vazia</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">preparar_apuracao_rodada</span><span class="p">()</span>
+            <span class="k">return</span> <span class="s2">"fim_rodada"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ultimo_log</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">msg_pc</span><span class="si">}</span><span class="s2"> Sua vez!"</span>
+        <span class="k">return</span> <span class="s2">"turno_humano"</span></div>
+
+
+<div class="viewcode-block" id="Facade.jogar_turno_computador">
+<a class="viewcode-back" href="../ctl.html#ctl.Facade.jogar_turno_computador">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">jogar_turno_computador</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""IA: escolhe entre os discos ativos e o centro da mesa e preenche a melhor linha."""</span>
+        <span class="n">fontes</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"disco"</span><span class="p">,</span> <span class="n">idx</span><span class="p">,</span> <span class="n">pecas</span><span class="p">)</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">pecas</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">discos</span><span class="p">)</span> <span class="k">if</span> <span class="n">pecas</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">centro</span><span class="p">:</span>
+            <span class="n">fontes</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"centro"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">centro</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">fontes</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Fim da coleta!"</span>
+
+        <span class="n">origem</span><span class="p">,</span> <span class="n">idx_disco</span><span class="p">,</span> <span class="n">pecas_fonte</span> <span class="o">=</span> <span class="n">choice</span><span class="p">(</span><span class="n">fontes</span><span class="p">)</span>
+        <span class="n">cor_pc</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">choice</span><span class="p">(</span><span class="n">pecas_fonte</span><span class="p">))</span>
+        <span class="n">qtd_pc</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">pecas_fonte</span> <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">==</span> <span class="n">cor_pc</span><span class="p">)</span>
+
+        <span class="n">linhas_validas</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="o">.</span><span class="n">linha_aceita_cor</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">cor_pc</span><span class="p">)</span>
+        <span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">linhas_validas</span><span class="p">:</span>
+            <span class="n">melhor_linha</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+                <span class="n">linhas_validas</span><span class="p">,</span>
+                <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="nb">abs</span><span class="p">((</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="o">.</span><span class="n">linhas_modelo</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span> <span class="o">-</span> <span class="n">qtd_pc</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">origem</span> <span class="o">==</span> <span class="s2">"disco"</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_aplicar_jogada_disco</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="p">,</span> <span class="n">idx_disco</span><span class="p">,</span> <span class="n">cor_pc</span><span class="p">,</span> <span class="n">melhor_linha</span><span class="p">)</span>
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">"Computador pegou </span><span class="si">{</span><span class="n">qtd_pc</span><span class="si">}</span><span class="s2">x </span><span class="si">{</span><span class="n">NOMES_CORES</span><span class="p">[</span><span class="n">cor_pc</span><span class="p">]</span><span class="si">}</span><span class="s2"> do disco </span><span class="si">{</span><span class="n">idx_disco</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> para a linha </span><span class="si">{</span><span class="n">melhor_linha</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">."</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_aplicar_jogada_centro</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="p">,</span> <span class="n">cor_pc</span><span class="p">,</span> <span class="n">melhor_linha</span><span class="p">)</span>
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">"Computador pegou </span><span class="si">{</span><span class="n">qtd_pc</span><span class="si">}</span><span class="s2">x </span><span class="si">{</span><span class="n">NOMES_CORES</span><span class="p">[</span><span class="n">cor_pc</span><span class="p">]</span><span class="si">}</span><span class="s2"> do centro para a linha </span><span class="si">{</span><span class="n">melhor_linha</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">."</span>
+
+        <span class="k">if</span> <span class="n">origem</span> <span class="o">==</span> <span class="s2">"disco"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_aplicar_jogada_disco</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="p">,</span> <span class="n">idx_disco</span><span class="p">,</span> <span class="n">cor_pc</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_aplicar_jogada_centro</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">computador</span><span class="p">,</span> <span class="n">cor_pc</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Computador pegou </span><span class="si">{</span><span class="n">qtd_pc</span><span class="si">}</span><span class="s2">x </span><span class="si">{</span><span class="n">NOMES_CORES</span><span class="p">[</span><span class="n">cor_pc</span><span class="p">]</span><span class="si">}</span><span class="s2"> e enviou para as penalidades."</span></div>
+</div>
+
+
+
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../index.html">Azul</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Ir" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navegação</h3>
+<p class="caption" role="heading"><span class="caption-text">Módulos do Sistema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../app.html">Servidor Web (<code class="xref py py-mod docutils literal notranslate"><span class="pre">app</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ctl.html">Controle e Regras do Jogo (<code class="xref py py-mod docutils literal notranslate"><span class="pre">ctl</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gui.html">Interface Gráfica Web (<code class="xref py py-mod docutils literal notranslate"><span class="pre">gui</span></code>)</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+  <li><a href="index.html">Código do módulo</a><ul>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, Carlo Oliveira & Turma 2026.2 - Desenvolvimento de Sistemas Complexos.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>

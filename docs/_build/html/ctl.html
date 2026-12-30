@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Controle e Regras do Jogo (ctl) &#8212; Documentação Azul 26.12</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=655c19a6"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=71a39b36"></script>
+    <link rel="index" title="Índice" href="genindex.html" />
+    <link rel="search" title="Buscar" href="search.html" />
+    <link rel="next" title="Interface Gráfica Web (gui)" href="gui.html" />
+    <link rel="prev" title="Servidor Web (app)" href="app.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-ctl">
+<span id="controle-e-regras-do-jogo-ctl"></span><h1>Controle e Regras do Jogo (<a class="reference internal" href="#module-ctl" title="ctl"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ctl</span></code></a>)<a class="headerlink" href="#module-ctl" title="Link para este cabeçalho">¶</a></h1>
+<p>Request controller.</p>
+<dl class="simple">
+<dt>Classes neste módulo:</dt><dd><ul class="simple">
+<li><p><a class="reference internal" href="#ctl.TabuleiroJogador" title="ctl.TabuleiroJogador"><code class="xref py py-class docutils literal notranslate"><span class="pre">TabuleiroJogador</span></code></a> guarda o estado individual de cada jogador.</p></li>
+<li><p><a class="reference internal" href="#ctl.Facade" title="ctl.Facade"><code class="xref py py-class docutils literal notranslate"><span class="pre">Facade</span></code></a> interface única entre a GUI e as regras do jogo.</p></li>
+</ul>
+</dd>
+</dl>
+<section id="changelog">
+<h2>Changelog<a class="headerlink" href="#changelog" title="Link para este cabeçalho">¶</a></h2>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 26.11: </span><br /> Initial class implementation (30).</p>
+</div>
+<div class="line-block">
+<div class="line"><strong>Open Source Notification:</strong> This file is part of open source program <strong>Azul</strong></div>
+<div class="line"><strong>Copyright © 2026  Carlo Oliveira</strong> &lt;<a class="reference external" href="mailto:carlo&#37;&#52;&#48;nce&#46;ufrj&#46;br">carlo<span>&#64;</span>nce<span>&#46;</span>ufrj<span>&#46;</span>br</a>&gt;,</div>
+<div class="line"><strong>SPDX-License-Identifier:</strong> <a class="reference external" href="https://is.gd/3Udt">GNU General Public License v3.0 or later</a>.</div>
+<div class="line"><a class="reference external" href="https://labase.github.io/">Labase</a> - <a class="reference external" href="https://portal.nce.ufrj.br">NCE</a> - <a class="reference external" href="https://ufrj.br/">UFRJ</a>.</div>
+</div>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="ctl.Facade">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ctl.</span></span><span class="sig-name descname"><span class="pre">Facade</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">azul_gui</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jogadores</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade" title="Link para esta definição">¶</a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>handle gui requests</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.escolhe_ladrilho_exposto">
+<span class="sig-name descname"><span class="pre">escolhe_ladrilho_exposto</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ladrilho</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expositor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.escolhe_ladrilho_exposto"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.escolhe_ladrilho_exposto" title="Link para esta definição">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.escolhe_linha_do_modelo">
+<span class="sig-name descname"><span class="pre">escolhe_linha_do_modelo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">linha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.escolhe_linha_do_modelo"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.escolhe_linha_do_modelo" title="Link para esta definição">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.executar_jogada_humano">
+<span class="sig-name descname"><span class="pre">executar_jogada_humano</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">origem</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">idx_disco</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cor_escolhida</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">idx_linha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.executar_jogada_humano"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.executar_jogada_humano" title="Link para esta definição">¶</a></dt>
+<dd><p>Executa a jogada do humano; retorna ‘fim_rodada’, True (vez do PC) ou False.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.executar_proximo_passo_apuracao">
+<span class="sig-name descname"><span class="pre">executar_proximo_passo_apuracao</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.executar_proximo_passo_apuracao"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.executar_proximo_passo_apuracao" title="Link para esta definição">¶</a></dt>
+<dd><p>Executa 1 passo da apuração e retorna ‘continuar’, ‘pc_inicia’, ‘humano_inicia’ ou ‘fim_jogo’.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.executar_turno_computador">
+<span class="sig-name descname"><span class="pre">executar_turno_computador</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.executar_turno_computador"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.executar_turno_computador" title="Link para esta definição">¶</a></dt>
+<dd><p>Executa a jogada do computador; retorna ‘fim_rodada’ se esvaziou a mesa.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.inicia_expositores">
+<span class="sig-name descname"><span class="pre">inicia_expositores</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.inicia_expositores"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.inicia_expositores" title="Link para esta definição">¶</a></dt>
+<dd><p>Posiciona cada ladrilhos nos expositores e embaralha os mesmos.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.inicia_fabrica">
+<span class="sig-name descname"><span class="pre">inicia_fabrica</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.inicia_fabrica"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.inicia_fabrica" title="Link para esta definição">¶</a></dt>
+<dd><p>Embaralha os ladrilhos e adiciona na fábrica.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.jogar_turno_computador">
+<span class="sig-name descname"><span class="pre">jogar_turno_computador</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.jogar_turno_computador"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.jogar_turno_computador" title="Link para esta definição">¶</a></dt>
+<dd><p>IA: escolhe entre os discos ativos e o centro da mesa e preenche a melhor linha.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="ctl.Facade.linhas_modelo">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">linhas_modelo</span></span><a class="headerlink" href="#ctl.Facade.linhas_modelo" title="Link para esta definição">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.mesa_vazia">
+<span class="sig-name descname"><span class="pre">mesa_vazia</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.mesa_vazia"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.mesa_vazia" title="Link para esta definição">¶</a></dt>
+<dd><p>Verifica se todos os discos expositores e o centro da mesa estão vazios.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="ctl.Facade.penalidades">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">penalidades</span></span><a class="headerlink" href="#ctl.Facade.penalidades" title="Link para esta definição">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.preparar_apuracao_rodada">
+<span class="sig-name descname"><span class="pre">preparar_apuracao_rodada</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.preparar_apuracao_rodada"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.preparar_apuracao_rodada" title="Link para esta definição">¶</a></dt>
+<dd><p>Monta a fila passo a passo (peça por peça) para animar a ida à parede.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.Facade.sortear_para_expositores">
+<span class="sig-name descname"><span class="pre">sortear_para_expositores</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#Facade.sortear_para_expositores"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.Facade.sortear_para_expositores" title="Link para esta definição">¶</a></dt>
+<dd><p>Retira 4 peças aleatórias da fábrica para cada disco expositor e reinicia o centro.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ctl.TabuleiroJogador">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ctl.</span></span><span class="sig-name descname"><span class="pre">TabuleiroJogador</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nome</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#TabuleiroJogador"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.TabuleiroJogador" title="Link para esta definição">¶</a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Representa o tabuleiro individual de um jogador (linhas de modelo, parede e penalidades).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.TabuleiroJogador.adicionar_pecas_na_linha">
+<span class="sig-name descname"><span class="pre">adicionar_pecas_na_linha</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">idx_linha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pecas</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#TabuleiroJogador.adicionar_pecas_na_linha"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.TabuleiroJogador.adicionar_pecas_na_linha" title="Link para esta definição">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.TabuleiroJogador.aplicar_penalidades_rodada">
+<span class="sig-name descname"><span class="pre">aplicar_penalidades_rodada</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#TabuleiroJogador.aplicar_penalidades_rodada"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.TabuleiroJogador.aplicar_penalidades_rodada" title="Link para esta definição">¶</a></dt>
+<dd><p>Desconta as penalidades da trilha do chão e limpa a trilha.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.TabuleiroJogador.assentar_uma_linha">
+<span class="sig-name descname"><span class="pre">assentar_uma_linha</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">idx_linha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#TabuleiroJogador.assentar_uma_linha"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.TabuleiroJogador.assentar_uma_linha" title="Link para esta definição">¶</a></dt>
+<dd><p>Assenta 1 linha específica na parede, atualiza os pontos e retorna o ganho.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.TabuleiroJogador.calcular_bonus_finais">
+<span class="sig-name descname"><span class="pre">calcular_bonus_finais</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#TabuleiroJogador.calcular_bonus_finais"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.TabuleiroJogador.calcular_bonus_finais" title="Link para esta definição">¶</a></dt>
+<dd><p>Calcula bônus de fim de jogo: +2 linha completa, +7 coluna completa, +10 cor completa.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.TabuleiroJogador.coluna_da_cor">
+<span class="sig-name descname"><span class="pre">coluna_da_cor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">idx_linha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cor_alvo</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#TabuleiroJogador.coluna_da_cor"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.TabuleiroJogador.coluna_da_cor" title="Link para esta definição">¶</a></dt>
+<dd><p>Retorna a coluna (0..4) correspondente à cor na linha da parede.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.TabuleiroJogador.linha_aceita_cor">
+<span class="sig-name descname"><span class="pre">linha_aceita_cor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">idx_linha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cor_alvo</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#TabuleiroJogador.linha_aceita_cor"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.TabuleiroJogador.linha_aceita_cor" title="Link para esta definição">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ctl.TabuleiroJogador.tem_linha_horizontal_completa">
+<span class="sig-name descname"><span class="pre">tem_linha_horizontal_completa</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/ctl.html#TabuleiroJogador.tem_linha_horizontal_completa"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#ctl.TabuleiroJogador.tem_linha_horizontal_completa" title="Link para esta definição">¶</a></dt>
+<dd><p>Verifica condição de encerramento da partida (ao menos 1 linha cheia na parede).</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">Azul</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Ir" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navegação</h3>
+<p class="caption" role="heading"><span class="caption-text">Módulos do Sistema:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="app.html">Servidor Web (<code class="xref py py-mod docutils literal notranslate"><span class="pre">app</span></code>)</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Controle e Regras do Jogo (<code class="xref py py-mod docutils literal notranslate"><span class="pre">ctl</span></code>)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#changelog">Changelog</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ctl.Facade"><code class="docutils literal notranslate"><span class="pre">Facade</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ctl.TabuleiroJogador"><code class="docutils literal notranslate"><span class="pre">TabuleiroJogador</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="gui.html">Interface Gráfica Web (<code class="xref py py-mod docutils literal notranslate"><span class="pre">gui</span></code>)</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="app.html" title="capítulo anterior">Servidor Web (<code class="xref py py-mod docutils literal notranslate"><span class="pre">app</span></code>)</a></li>
+      <li>Next: <a href="gui.html" title="próximo capítulo">Interface Gráfica Web (<code class="xref py py-mod docutils literal notranslate"><span class="pre">gui</span></code>)</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, Carlo Oliveira & Turma 2026.2 - Desenvolvimento de Sistemas Complexos.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/ctl.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

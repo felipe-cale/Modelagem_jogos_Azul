@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Interface Gráfica Web (gui) &#8212; Documentação Azul 26.12</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=655c19a6"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=71a39b36"></script>
+    <link rel="index" title="Índice" href="genindex.html" />
+    <link rel="search" title="Buscar" href="search.html" />
+    <link rel="prev" title="Controle e Regras do Jogo (ctl)" href="ctl.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-gui">
+<span id="interface-grafica-web-gui"></span><h1>Interface Gráfica Web (<a class="reference internal" href="#module-gui" title="gui"><code class="xref py py-mod docutils literal notranslate"><span class="pre">gui</span></code></a>)<a class="headerlink" href="#module-gui" title="Link para este cabeçalho">¶</a></h1>
+<p>Web GUI controller.</p>
+<dl class="simple">
+<dt>Classes neste módulo:</dt><dd><ul class="simple">
+<li><p><a class="reference internal" href="#gui.AzulGUI" title="gui.AzulGUI"><code class="xref py py-class docutils literal notranslate"><span class="pre">AzulGUI</span></code></a> handle browser DOM functions.</p></li>
+<li><p><a class="reference internal" href="#gui.TrilhoPontuacao" title="gui.TrilhoPontuacao"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrilhoPontuacao</span></code></a> renderiza a régua de pontuação de 1 a 100 com casas coloridas por jogador.</p></li>
+<li><p><a class="reference internal" href="#gui.TrilhoPenalidades" title="gui.TrilhoPenalidades"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrilhoPenalidades</span></code></a> renderiza a linha do chão (penalidades).</p></li>
+<li><p><a class="reference internal" href="#gui.PorLadrilhos" title="gui.PorLadrilhos"><code class="xref py py-class docutils literal notranslate"><span class="pre">PorLadrilhos</span></code></a> renderiza a escada de modelo ou a parede 5x5.</p></li>
+<li><p><a class="reference internal" href="#gui.TabuleiroIndividual" title="gui.TabuleiroIndividual"><code class="xref py py-class docutils literal notranslate"><span class="pre">TabuleiroIndividual</span></code></a> agrupa escada, parede e penalidades de um jogador.</p></li>
+<li><p><a class="reference internal" href="#gui.CentroMesa" title="gui.CentroMesa"><code class="xref py py-class docutils literal notranslate"><span class="pre">CentroMesa</span></code></a> renderiza a área circular central de descarte.</p></li>
+<li><p><a class="reference internal" href="#gui.Expositor" title="gui.Expositor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Expositor</span></code></a> distribui os discos expositores ao redor do centro da mesa.</p></li>
+<li><p><a class="reference internal" href="#gui.AzulGUI" title="gui.AzulGUI"><code class="xref py py-class docutils literal notranslate"><span class="pre">AzulGUI</span></code></a> gerencia os eventos do DOM e os temporizadores da partida.</p></li>
+</ul>
+</dd>
+</dl>
+<section id="changelog">
+<h2>Changelog<a class="headerlink" href="#changelog" title="Link para este cabeçalho">¶</a></h2>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 26.11: </span><br /> Initial class implementation (04).
+<br /> Working version with Bottle, Bulma &amp; Brython (11).
+<br /> Brython basics of game board (17).</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 26.12: </span><br /> Ciclo completo de rodadas, apuração animada, placar com divisão diagonal em empates e bônus finais.</p>
+</div>
+<div class="line-block">
+<div class="line"><strong>Open Source Notification:</strong> This file is part of open source program <strong>Azul</strong></div>
+<div class="line"><strong>Copyright © 2026  Carlo Oliveira</strong> &lt;<a class="reference external" href="mailto:carlo&#37;&#52;&#48;nce&#46;ufrj&#46;br">carlo<span>&#64;</span>nce<span>&#46;</span>ufrj<span>&#46;</span>br</a>&gt;,</div>
+<div class="line"><strong>SPDX-License-Identifier:</strong> <a class="reference external" href="https://is.gd/3Udt">GNU General Public License v3.0 or later</a>.</div>
+<div class="line"><a class="reference external" href="https://labase.github.io/">Labase</a> - <a class="reference external" href="https://portal.nce.ufrj.br">NCE</a> - <a class="reference external" href="https://ufrj.br/">UFRJ</a>.</div>
+</div>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="gui.AzulGUI">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gui.</span></span><span class="sig-name descname"><span class="pre">AzulGUI</span></span><a class="reference internal" href="_modules/gui.html#AzulGUI"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.AzulGUI" title="Link para esta definição">¶</a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Controlador principal da interface web em Brython.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.AzulGUI.atualizar_tela">
+<span class="sig-name descname"><span class="pre">atualizar_tela</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#AzulGUI.atualizar_tela"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.AzulGUI.atualizar_tela" title="Link para esta definição">¶</a></dt>
+<dd><p>Reconstrói o DOM completo da página refletindo o estado atual da partida.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.AzulGUI.avancar_apuracao_rodada">
+<span class="sig-name descname"><span class="pre">avancar_apuracao_rodada</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#AzulGUI.avancar_apuracao_rodada"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.AzulGUI.avancar_apuracao_rodada" title="Link para esta definição">¶</a></dt>
+<dd><p>Avança passo a passo o assentamento na parede com intervalo de 3 segundos por azulejo.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.AzulGUI.escolher_linha_modelo">
+<span class="sig-name descname"><span class="pre">escolher_linha_modelo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">idx_linha</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#AzulGUI.escolher_linha_modelo"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.AzulGUI.escolher_linha_modelo" title="Link para esta definição">¶</a></dt>
+<dd><p>Registra o segundo clique do usuário aplicando a jogada na linha ou no chão.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>idx_linha</strong> (<em>int</em>) – Índice da linha de modelo (0..4) ou <code class="docutils literal notranslate"><span class="pre">-1</span></code> para a trilha de penalidades.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.AzulGUI.finalizar_turno_computador">
+<span class="sig-name descname"><span class="pre">finalizar_turno_computador</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#AzulGUI.finalizar_turno_computador"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.AzulGUI.finalizar_turno_computador" title="Link para esta definição">¶</a></dt>
+<dd><p>Executa o turno do computador após atraso de 2 segundos e devolve a vez ou inicia a apuração.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.AzulGUI.monta">
+<span class="sig-name descname"><span class="pre">monta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">completo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jogadores</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#AzulGUI.monta"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.AzulGUI.monta" title="Link para esta definição">¶</a></dt>
+<dd><p>Inicia ou reinicia uma partida completa e renderiza o estado inicial na tela.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>completo</strong> (<em>bool</em>) – Flag de compatibilidade para montagem completa do tabuleiro.</p></li>
+<li><p><strong>jogadores</strong> (<em>int</em>) – Quantidade de jogadores na partida (padrão <code class="docutils literal notranslate"><span class="pre">2</span></code>).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.AzulGUI.selecionar_peca_expositor">
+<span class="sig-name descname"><span class="pre">selecionar_peca_expositor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">origem</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">idx_disco</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#AzulGUI.selecionar_peca_expositor"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.AzulGUI.selecionar_peca_expositor" title="Link para esta definição">¶</a></dt>
+<dd><p>Registra o primeiro clique do usuário selecionando origem e cor dos azulejos.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>origem</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">'disco'</span></code> ou <code class="docutils literal notranslate"><span class="pre">'centro'</span></code>.</p></li>
+<li><p><strong>idx_disco</strong> (<em>int</em><em> | </em><em>None</em>) – Índice do disco expositor ou <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>cor</strong> (<em>int</em>) – Código numérico da cor escolhida.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="gui.CentroMesa">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gui.</span></span><span class="sig-name descname"><span class="pre">CentroMesa</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tamanho</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">165</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#CentroMesa"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.CentroMesa" title="Link para esta definição">¶</a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Representa a área circular central onde ficam os ladrilhos excedentes e o marcador <code class="docutils literal notranslate"><span class="pre">1º</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tamanho</strong> (<em>int</em>) – Diâmetro em pixels do círculo central (padrão <code class="docutils literal notranslate"><span class="pre">165</span></code>).</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.CentroMesa.monta">
+<span class="sig-name descname"><span class="pre">monta</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#CentroMesa.monta"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.CentroMesa.monta" title="Link para esta definição">¶</a></dt>
+<dd><p>Retorna o componente DOM do centro da mesa.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Retorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Elemento <code class="docutils literal notranslate"><span class="pre">DIV</span></code> do centro.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="gui.Expositor">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gui.</span></span><span class="sig-name descname"><span class="pre">Expositor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qtd_discos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pecas_discos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pecas_centro</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ficha_primeiro</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">selecao</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ao_clicar_peca</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#Expositor"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.Expositor" title="Link para esta definição">¶</a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Organiza os discos expositores em círculo ao redor do centro de mesa.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>qtd_discos</strong> (<em>int</em>) – Quantidade de discos expositores na mesa.</p></li>
+<li><p><strong>pecas_discos</strong> (<em>list</em><em>[</em><em>list</em><em>[</em><em>int</em><em>]</em><em>] </em><em>| </em><em>None</em>) – Lista de listas contendo as cores em cada disco.</p></li>
+<li><p><strong>pecas_centro</strong> (<em>list</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>) – Lista de cores acumuladas no centro da mesa.</p></li>
+<li><p><strong>ficha_primeiro</strong> (<em>bool</em>) – Indica se o marcador <code class="docutils literal notranslate"><span class="pre">1º</span></code> ainda está no centro da mesa.</p></li>
+<li><p><strong>selecao</strong> (<em>tuple</em><em> | </em><em>None</em>) – Tupla <code class="docutils literal notranslate"><span class="pre">(origem,</span> <span class="pre">idx_disco,</span> <span class="pre">cor)</span></code> atualmente selecionada pelo usuário.</p></li>
+<li><p><strong>ao_clicar_peca</strong> (<em>callable</em><em> | </em><em>None</em>) – Callback invocado ao clicar em qualquer azulejo exposto.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.Expositor.dentro">
+<span class="sig-name descname"><span class="pre">dentro</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qtd_discos</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tamanho_arena</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raio</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pecas_discos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#Expositor.dentro"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.Expositor.dentro" title="Link para esta definição">¶</a></dt>
+<dd><p>Calcula as coordenadas polares e cria os elementos DOM de cada disco expositor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>qtd_discos</strong> (<em>int</em>) – Número de discos a distribuir.</p></li>
+<li><p><strong>tamanho_arena</strong> (<em>int</em>) – Largura e altura em pixels da arena circular.</p></li>
+<li><p><strong>raio</strong> (<em>int</em>) – Raio da circunferência onde os centros dos discos são posicionados.</p></li>
+<li><p><strong>pecas_discos</strong> (<em>list</em><em>[</em><em>list</em><em>[</em><em>int</em><em>]</em><em>] </em><em>| </em><em>None</em>) – Peças presentes em cada disco.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Lista de elementos <code class="docutils literal notranslate"><span class="pre">DIV</span></code> representando os discos.</p>
+</dd>
+<dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.Expositor.monta">
+<span class="sig-name descname"><span class="pre">monta</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#Expositor.monta"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.Expositor.monta" title="Link para esta definição">¶</a></dt>
+<dd><p>Retorna o componente DOM da arena de expositores.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Retorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Elemento <code class="docutils literal notranslate"><span class="pre">DIV</span></code> contendo centro e discos.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="gui.PorLadrilhos">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gui.</span></span><span class="sig-name descname"><span class="pre">PorLadrilhos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">completo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">linhas_modelo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parede</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ao_clicar_linha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">com_borda</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#PorLadrilhos"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.PorLadrilhos" title="Link para esta definição">¶</a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Renderiza tanto a escada triangular de linhas de modelo quanto a parede 5x5.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>completo</strong> (<em>bool</em>) – Se <code class="docutils literal notranslate"><span class="pre">True</span></code>, renderiza a grade completa 5x5 da parede; se <code class="docutils literal notranslate"><span class="pre">False</span></code>, a escada.</p></li>
+<li><p><strong>linhas_modelo</strong> (<em>list</em><em>[</em><em>list</em><em>[</em><em>int</em><em>]</em><em>] </em><em>| </em><em>None</em>) – Estado atual das 5 linhas de modelo do jogador.</p></li>
+<li><p><strong>parede</strong> (<em>list</em><em>[</em><em>list</em><em>[</em><em>bool</em><em>]</em><em>] </em><em>| </em><em>None</em>) – Matriz booleana 5x5 indicando os azulejos já assentados na parede.</p></li>
+<li><p><strong>ao_clicar_linha</strong> (<em>callable</em><em> | </em><em>None</em>) – Callback invocado ao clicar em uma linha da escada.</p></li>
+<li><p><strong>com_borda</strong> (<em>bool</em>) – Define se uma borda divisória vertical será exibida à direita.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.PorLadrilhos.dentro">
+<span class="sig-name descname"><span class="pre">dentro</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">completo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#PorLadrilhos.dentro"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.PorLadrilhos.dentro" title="Link para esta definição">¶</a></dt>
+<dd><p>Gera as colunas internas de ladrilhos alinhadas da base para o topo.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>completo</strong> (<em>bool</em>) – Indica se deve gerar a parede (<code class="docutils literal notranslate"><span class="pre">True</span></code>) ou a escada (<code class="docutils literal notranslate"><span class="pre">False</span></code>).</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Lista de colunas DOM.</p>
+</dd>
+<dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.PorLadrilhos.monta">
+<span class="sig-name descname"><span class="pre">monta</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#PorLadrilhos.monta"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.PorLadrilhos.monta" title="Link para esta definição">¶</a></dt>
+<dd><p>Retorna o componente DOM da escada ou da parede.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Retorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Elemento <code class="docutils literal notranslate"><span class="pre">DIV</span></code> montado.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="gui.TabuleiroIndividual">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gui.</span></span><span class="sig-name descname"><span class="pre">TabuleiroIndividual</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">jogador</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interativo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ao_clicar_linha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#TabuleiroIndividual"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.TabuleiroIndividual" title="Link para esta definição">¶</a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Agrupa escada de modelo, parede e penalidades de um jogador específico.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>jogador</strong> (<a class="reference internal" href="ctl.html#ctl.TabuleiroJogador" title="ctl.TabuleiroJogador"><em>ctl.TabuleiroJogador</em></a>) – Instância do modelo <a class="reference internal" href="ctl.html#ctl.TabuleiroJogador" title="ctl.TabuleiroJogador"><code class="xref py py-class docutils literal notranslate"><span class="pre">ctl.TabuleiroJogador</span></code></a>.</p></li>
+<li><p><strong>interativo</strong> (<em>bool</em>) – Habilita cliques nas linhas e no chão quando <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+<li><p><strong>ao_clicar_linha</strong> (<em>callable</em><em> | </em><em>None</em>) – Callback invocado ao escolher uma linha de destino (0..4 ou -1).</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.TabuleiroIndividual.monta">
+<span class="sig-name descname"><span class="pre">monta</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#TabuleiroIndividual.monta"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.TabuleiroIndividual.monta" title="Link para esta definição">¶</a></dt>
+<dd><p>Retorna o componente DOM do tabuleiro individual.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Retorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Elemento <code class="docutils literal notranslate"><span class="pre">DIV</span></code> estilizado do jogador.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="gui.TrilhoPenalidades">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gui.</span></span><span class="sig-name descname"><span class="pre">TrilhoPenalidades</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">penalidades</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pecas_penalidade</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ao_clicar_chao</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#TrilhoPenalidades"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.TrilhoPenalidades" title="Link para esta definição">¶</a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Representa a linha do chão (trilha de penalidades) de um jogador.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>penalidades</strong> (<em>list</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>) – Valores negativos de cada posição (padrão <code class="docutils literal notranslate"><span class="pre">[-1,</span> <span class="pre">-1,</span> <span class="pre">-2,</span> <span class="pre">-2,</span> <span class="pre">-2,</span> <span class="pre">-3,</span> <span class="pre">-3]</span></code>).</p></li>
+<li><p><strong>pecas_penalidade</strong> (<em>list</em><em>[</em><em>int</em><em> | </em><em>str</em><em>] </em><em>| </em><em>None</em>) – Lista de cores ou marcador <code class="docutils literal notranslate"><span class="pre">'primeiro'</span></code> acumulados no chão.</p></li>
+<li><p><strong>ao_clicar_chao</strong> (<em>callable</em><em> | </em><em>None</em>) – Callback acionado quando o jogador clica no chão para descartar peças.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.TrilhoPenalidades.monta">
+<span class="sig-name descname"><span class="pre">monta</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#TrilhoPenalidades.monta"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.TrilhoPenalidades.monta" title="Link para esta definição">¶</a></dt>
+<dd><p>Retorna o componente DOM da trilha de penalidades.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Retorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Elemento <code class="docutils literal notranslate"><span class="pre">DIV</span></code> com os espaços de penalidade.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="gui.TrilhoPontuacao">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gui.</span></span><span class="sig-name descname"><span class="pre">TrilhoPontuacao</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">linhas</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colunas</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pontos_humano</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pontos_pc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#TrilhoPontuacao"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.TrilhoPontuacao" title="Link para esta definição">¶</a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Representa o trilho de pontuação 5x20 (numerado de 1 a 100) com casas coloridas por jogador.</p>
+<p>Quando apenas um jogador detém determinada pontuação, a casa inteira assume sua cor.
+Em caso de empate, a casa é dividida diagonalmente em dois triângulos (azul e vermelho).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>linhas</strong> (<em>int</em>) – Quantidade de linhas da grade de pontuação (padrão <code class="docutils literal notranslate"><span class="pre">5</span></code>).</p></li>
+<li><p><strong>colunas</strong> (<em>int</em>) – Quantidade de colunas por linha (padrão <code class="docutils literal notranslate"><span class="pre">20</span></code>).</p></li>
+<li><p><strong>pontos_humano</strong> (<em>int</em>) – Pontuação atual do jogador humano.</p></li>
+<li><p><strong>pontos_pc</strong> (<em>int</em>) – Pontuação atual do computador.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="gui.TrilhoPontuacao.monta">
+<span class="sig-name descname"><span class="pre">monta</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#TrilhoPontuacao.monta"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.TrilhoPontuacao.monta" title="Link para esta definição">¶</a></dt>
+<dd><p>Retorna o componente DOM do trilho de pontuação.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Retorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Elemento <code class="docutils literal notranslate"><span class="pre">DIV</span></code> contendo a régua completa e sua legenda.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="gui.azul">
+<span class="sig-prename descclassname"><span class="pre">gui.</span></span><span class="sig-name descname"><span class="pre">azul</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">br</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/gui.html#azul"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#gui.azul" title="Link para esta definição">¶</a></dt>
+<dd><p>Função de entrada chamada pelo Brython para instanciar e montar a interface.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>br</strong> (<em>type</em>) – Classe construtora da GUI (ex.: <a class="reference internal" href="#gui.AzulGUI" title="gui.AzulGUI"><code class="xref py py-class docutils literal notranslate"><span class="pre">AzulGUI</span></code></a>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">Azul</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Ir" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navegação</h3>
+<p class="caption" role="heading"><span class="caption-text">Módulos do Sistema:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="app.html">Servidor Web (<code class="xref py py-mod docutils literal notranslate"><span class="pre">app</span></code>)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ctl.html">Controle e Regras do Jogo (<code class="xref py py-mod docutils literal notranslate"><span class="pre">ctl</span></code>)</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Interface Gráfica Web (<code class="xref py py-mod docutils literal notranslate"><span class="pre">gui</span></code>)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#changelog">Changelog</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#gui.AzulGUI"><code class="docutils literal notranslate"><span class="pre">AzulGUI</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#gui.CentroMesa"><code class="docutils literal notranslate"><span class="pre">CentroMesa</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#gui.Expositor"><code class="docutils literal notranslate"><span class="pre">Expositor</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#gui.PorLadrilhos"><code class="docutils literal notranslate"><span class="pre">PorLadrilhos</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#gui.TabuleiroIndividual"><code class="docutils literal notranslate"><span class="pre">TabuleiroIndividual</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#gui.TrilhoPenalidades"><code class="docutils literal notranslate"><span class="pre">TrilhoPenalidades</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#gui.TrilhoPontuacao"><code class="docutils literal notranslate"><span class="pre">TrilhoPontuacao</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#gui.azul"><code class="docutils literal notranslate"><span class="pre">azul()</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="ctl.html" title="capítulo anterior">Controle e Regras do Jogo (<code class="xref py py-mod docutils literal notranslate"><span class="pre">ctl</span></code>)</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, Carlo Oliveira & Turma 2026.2 - Desenvolvimento de Sistemas Complexos.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/gui.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
