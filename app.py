@@ -1378,8 +1378,7 @@ BODY = '''
     }
 
     .mobile-turn-pill,
-    .mobile-adv-btn,
-    .btn-label-mobile {
+    .mobile-adv-btn {
       display: none;
     }
 
@@ -1524,20 +1523,40 @@ BODY = '''
       }
     }
 
-    /* Mobile (ex.: 390x844) */
+    /* Mobile (ex.: 390x844): fluidez sobre enfeite, sem gradientes/sombras/SVG pesado */
     @media (max-width: 640px) {
       body {
-        padding: 0 0.35rem 1rem;
-        background-image: var(--azulejo-pattern);
+        padding: 0 0.5rem 1rem;
+        background-image: none;
       }
 
-      /* Azulejos leves e sombras contidas para scroll fluido em aparelho médio */
+      /* Azulejos sólidos e sem sombras para scroll fluido em aparelho médio */
       .cor-0, .cor-1, .cor-2, .cor-3, .cor-4 {
-        background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(0, 0, 0, 0.26) 100%);
+        background-image: none;
       }
 
       .azul-btn, .azul-input, .tile-expositor, .tile-centro {
         transition: none;
+      }
+
+      .disco-expositor {
+        background: #151c2c;
+      }
+
+      .centro-mesa {
+        background: #0c111d;
+      }
+
+      .token-primeiro,
+      .piso-slot.is-primeiro {
+        background: #e8d8b9;
+      }
+
+      .board-card,
+      .board-card.is-active,
+      .opponent-summary,
+      .home-card.is-dark {
+        background: #111726;
       }
 
       .azul-header,
@@ -1548,10 +1567,7 @@ BODY = '''
       .disco-expositor,
       .centro-mesa,
       .home-card.is-dark,
-      .azul-btn {
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-      }
-
+      .azul-btn,
       .tile-expositor,
       .tile-centro,
       .tile-placed,
@@ -1559,10 +1575,9 @@ BODY = '''
       .tile-placed.cor-3,
       .tile-expositor.cor-3,
       .tile-centro.cor-3,
-      .parede-assentada.cor-3 {
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-      }
-
+      .parede-assentada.cor-3,
+      .token-primeiro,
+      .piso-slot.is-primeiro,
       .tile-empty,
       .parede-fantasma,
       .piso-slot,
@@ -1614,8 +1629,7 @@ BODY = '''
       }
 
       .home-rules {
-        content-visibility: auto;
-        contain-intrinsic-size: auto 120px;
+        padding-top: 0.55rem;
       }
 
       .lobby-code-box {
@@ -1626,17 +1640,19 @@ BODY = '''
         font-size: 1.65rem;
       }
 
-      /* Cabeçalho compacto sticky em 2 linhas no mobile (placares + turno / ações), fundo sólido */
+      /* Cabeçalho compacto sticky em 2 linhas no mobile (placares + turno / ações), camada própria */
       .azul-header {
         position: sticky;
         top: 0;
         z-index: 30;
         background: #0d1322;
         border-radius: 0 0 10px 10px;
-        padding: 0.25rem 0.45rem;
-        margin: 0 -0.35rem 0.35rem;
-        gap: 0.25rem;
+        padding: 0.4rem 0.5rem;
+        margin: 0 -0.5rem 0.5rem;
+        gap: 0.35rem;
         flex-wrap: nowrap;
+        transform: translateZ(0);
+        contain: layout style;
       }
 
       .azul-brand {
@@ -1647,14 +1663,14 @@ BODY = '''
         width: 100%;
         justify-content: flex-start;
         align-items: center;
-        gap: 0.25rem;
+        gap: 0.4rem 0.35rem;
         flex-wrap: wrap;
         min-width: 0;
       }
 
       .score-pill {
-        padding: 0.18rem 0.45rem;
-        font-size: 0.74rem;
+        padding: 0.22rem 0.5rem;
+        font-size: 0.76rem;
         gap: 0.28rem;
         min-width: 0;
         flex: 0 1 auto;
@@ -1663,19 +1679,14 @@ BODY = '''
 
       .score-name {
         min-width: 0;
-        max-width: 72px;
+        max-width: 82px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
 
-      .score-pts-unit,
-      .btn-label-desktop {
+      .score-pts-unit {
         display: none;
-      }
-
-      .btn-label-mobile {
-        display: inline;
       }
 
       .mobile-turn-pill {
@@ -1687,8 +1698,8 @@ BODY = '''
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        padding: 0.18rem 0.5rem;
-        font-size: 0.7rem;
+        padding: 0.22rem 0.55rem;
+        font-size: 0.72rem;
         line-height: 1.3;
         vertical-align: middle;
       }
@@ -1701,28 +1712,30 @@ BODY = '''
         flex-basis: 100%;
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.35rem;
+        gap: 0.5rem;
       }
 
       .azul-btn {
         min-height: 40px;
-        padding: 0.3rem 0.65rem;
+        padding: 0.35rem 0.65rem;
       }
 
       .azul-header .azul-btn {
         min-height: 40px;
-        padding: 0.2rem 0.45rem;
+        padding: 0.25rem 0.45rem;
         font-size: 0.76rem;
         width: 100%;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .azul-status-bar {
         background: #0d1322;
-        padding: 0.26rem 0.5rem;
-        margin-bottom: 0.4rem;
-        font-size: 0.75rem;
-        gap: 0.2rem 0.45rem;
+        padding: 0.4rem 0.55rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.76rem;
+        gap: 0.25rem 0.5rem;
       }
 
       .azul-status-bar .turn-pill {
@@ -1735,11 +1748,11 @@ BODY = '''
 
       .azul-board-grid {
         grid-template-columns: 1fr;
-        gap: 0.55rem;
+        gap: 0.65rem;
         padding: 0;
       }
 
-      /* Mesa compacta em grade 3x2 (~1/3 da tela) com alvos >= 40px */
+      /* Mesa compacta em grade 3x2 com alvos >= 40px e ritmo uniforme */
       .expositor-wrap {
         padding: 0;
         background: none;
@@ -1751,7 +1764,7 @@ BODY = '''
         height: auto;
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.4rem;
+        gap: 0.5rem;
         justify-items: center;
         align-items: center;
       }
@@ -1765,26 +1778,26 @@ BODY = '''
         height: auto;
         border-radius: 16px;
         padding: 6px;
-        gap: 4px;
+        gap: 5px;
       }
 
       .disco-expositor {
         position: static;
         transform: none;
-        width: min(112px, 100%);
+        width: min(114px, 100%);
         height: auto;
         aspect-ratio: 1;
         padding: 6px;
-        gap: 3px;
+        gap: 4px;
       }
 
       .disco-row {
-        gap: 3px;
+        gap: 4px;
       }
 
       .tile-expositor {
-        width: clamp(34px, 10.8vw, 40px);
-        height: clamp(34px, 10.8vw, 40px);
+        width: clamp(40px, 10.5vw, 42px);
+        height: clamp(40px, 10.5vw, 42px);
       }
 
       .tile-centro, .token-primeiro {
@@ -1794,7 +1807,7 @@ BODY = '''
 
       /* Tabuleiro do jogador primeiro; resumo do adversário abaixo */
       .board-column {
-        gap: 0.55rem;
+        gap: 0.65rem;
       }
 
       .perspective-banner {
@@ -1803,13 +1816,12 @@ BODY = '''
 
       .board-card {
         order: 1;
-        padding: 0.5rem 0.35rem;
+        padding: 0.6rem 0.45rem;
       }
 
       .opponent-summary {
         order: 2;
-        content-visibility: auto;
-        contain-intrinsic-size: auto 96px;
+        padding: 0.5rem 0.6rem;
       }
 
       .board-sections {

@@ -1433,13 +1433,10 @@ class AzulGUI:
             classe_turno = "turn-pill is-opponent"
 
         btn_trilha = html.BUTTON(
-            [
-                html.SPAN("Fechar" if self.trilha_visivel else "Trilha", Class="btn-label-mobile"),
-                html.SPAN("Ocultar trilha" if self.trilha_visivel else "Trilha 0–100", Class="btn-label-desktop"),
-            ],
+            "Fechar trilha" if self.trilha_visivel else "Trilha 0–100",
             Class="azul-btn",
             type="button",
-            title="Ocultar trilha 0–100" if self.trilha_visivel else "Mostrar trilha 0–100",
+            title="Fechar trilha 0–100" if self.trilha_visivel else "Mostrar trilha 0–100",
         )
         btn_trilha.attrs["aria-expanded"] = "true" if self.trilha_visivel else "false"
         btn_trilha.attrs["aria-controls"] = "trilha-pontuacao"
