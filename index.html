@@ -312,11 +312,10 @@
       color: var(--ink);
       background-color: var(--bg-mesa);
       background-image:
-        radial-gradient(ellipse 90% 70% at 50% 18%, rgba(21, 90, 170, 0.19) 0%, rgba(12, 24, 48, 0.08) 48%, transparent 78%),
-        radial-gradient(circle at 50% 50%, transparent 45%, rgba(2, 4, 9, 0.72) 100%),
+        radial-gradient(ellipse 90% 55% at 50% 0%, rgba(21, 90, 170, 0.16) 0%, transparent 72%),
         var(--azulejo-pattern);
-      background-attachment: fixed, fixed, fixed;
       overflow-x: hidden;
+      overflow-x: clip;
     }
 
     ::selection {
@@ -485,6 +484,16 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
+    }
+
+    .scoreboard-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .score-pts {
+      flex-shrink: 0;
     }
 
     .score-pill {
@@ -1339,8 +1348,13 @@
     }
 
     .is-clickable:hover {
-      filter: brightness(1.12);
       outline: 2px solid var(--focus-ring);
+    }
+
+    .mobile-turn-pill,
+    .mobile-adv-btn,
+    .btn-label-mobile {
+      display: none;
     }
 
     /* Linha do piso / penalidades */
@@ -1487,31 +1501,206 @@
     /* Mobile (ex.: 390x844) */
     @media (max-width: 640px) {
       body {
-        padding: 0.5rem 0.35rem 1.25rem;
+        padding: 0 0.35rem 1rem;
+        background-image: var(--azulejo-pattern);
       }
 
+      /* Azulejos leves e sombras contidas para scroll fluido em aparelho médio */
+      .cor-0, .cor-1, .cor-2, .cor-3, .cor-4 {
+        background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(0, 0, 0, 0.26) 100%);
+      }
+
+      .azul-btn, .azul-input, .tile-expositor, .tile-centro {
+        transition: none;
+      }
+
+      .azul-header,
+      .azul-status-bar,
+      .opponent-summary,
+      .board-card,
+      .board-card.is-active,
+      .disco-expositor,
+      .centro-mesa,
+      .home-card.is-dark,
+      .azul-btn {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      }
+
+      .tile-expositor,
+      .tile-centro,
+      .tile-placed,
+      .parede-assentada,
+      .tile-placed.cor-3,
+      .tile-expositor.cor-3,
+      .tile-centro.cor-3,
+      .parede-assentada.cor-3 {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      }
+
+      .tile-empty,
+      .parede-fantasma,
+      .piso-slot,
+      .mini-wall,
+      .mini-wall-cell.is-filled,
+      .lobby-code-box {
+        box-shadow: none;
+      }
+
+      /* Tela inicial e sala de espera ajustadas para 390x844 */
       .home-shell {
-        min-height: calc(100vh - 1.5rem);
+        min-height: calc(100dvh - 1rem);
         padding: 0.25rem 0;
+        background: none;
       }
 
       .home-card.is-dark {
-        padding: 1rem 0.9rem;
-        gap: 0.75rem;
+        padding: 0.85rem 0.9rem;
+        gap: 0.6rem;
+        border-radius: 14px;
+      }
+
+      .home-logo-wrap {
+        padding: 0;
+        background: none;
       }
 
       .home-logo {
-        width: min(100%, 300px);
-        max-height: 360px;
+        width: min(100%, 250px);
+        max-height: 265px;
       }
 
+      .home-crest {
+        width: 56px;
+        height: 56px;
+      }
+
+      .home-title {
+        font-size: 1.75rem;
+      }
+
+      .home-actions {
+        gap: 0.45rem;
+      }
+
+      .home-divider {
+        padding-top: 0.6rem;
+        gap: 0.4rem;
+      }
+
+      .home-rules {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 120px;
+      }
+
+      .lobby-code-box {
+        padding: 0.6rem;
+      }
+
+      .lobby-code {
+        font-size: 1.65rem;
+      }
+
+      /* Cabeçalho compacto sticky em 2 linhas no mobile (placares + turno / ações), fundo sólido */
       .azul-header {
-        padding: 0.5rem 0.65rem;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: #0d1322;
+        border-radius: 0 0 10px 10px;
+        padding: 0.25rem 0.45rem;
+        margin: 0 -0.35rem 0.35rem;
+        gap: 0.25rem;
+        flex-wrap: nowrap;
+      }
+
+      .azul-brand {
+        display: none;
+      }
+
+      .azul-scoreboard {
+        width: 100%;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 0.25rem;
+        flex-wrap: wrap;
+        min-width: 0;
+      }
+
+      .score-pill {
+        padding: 0.18rem 0.45rem;
+        font-size: 0.74rem;
+        gap: 0.28rem;
+        min-width: 0;
+        flex: 0 1 auto;
+        white-space: nowrap;
+      }
+
+      .score-name {
+        min-width: 0;
+        max-width: 72px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .score-pts-unit,
+      .btn-label-desktop {
+        display: none;
+      }
+
+      .btn-label-mobile {
+        display: inline;
+      }
+
+      .mobile-turn-pill {
+        display: inline-block;
+        margin-left: auto;
+        max-width: 108px;
+        min-width: 0;
+        flex-shrink: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 0.18rem 0.5rem;
+        font-size: 0.7rem;
+        line-height: 1.3;
+        vertical-align: middle;
+      }
+
+      .mobile-adv-btn {
+        display: inline-flex;
+      }
+
+      .scoreboard-actions {
+        flex-basis: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.35rem;
       }
 
       .azul-btn {
         min-height: 40px;
-        padding: 0.35rem 0.75rem;
+        padding: 0.3rem 0.65rem;
+      }
+
+      .azul-header .azul-btn {
+        min-height: 40px;
+        padding: 0.2rem 0.45rem;
+        font-size: 0.76rem;
+        width: 100%;
+        white-space: nowrap;
+      }
+
+      .azul-status-bar {
+        background: #0d1322;
+        padding: 0.26rem 0.5rem;
+        margin-bottom: 0.4rem;
+        font-size: 0.75rem;
+        gap: 0.2rem 0.45rem;
+      }
+
+      .azul-status-bar .turn-pill {
+        display: none;
       }
 
       .azul-track-grid {
@@ -1520,9 +1709,11 @@
 
       .azul-board-grid {
         grid-template-columns: 1fr;
-        gap: 0.75rem;
+        gap: 0.55rem;
+        padding: 0;
       }
 
+      /* Mesa compacta em grade 3x2 (~1/3 da tela) com alvos >= 40px */
       .expositor-wrap {
         padding: 0;
         background: none;
@@ -1532,10 +1723,11 @@
       .arena-circular {
         width: 100%;
         height: auto;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.6rem;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.4rem;
+        justify-items: center;
+        align-items: center;
       }
 
       .centro-mesa {
@@ -1543,28 +1735,55 @@
         transform: none;
         order: 6;
         width: 100%;
-        max-width: 360px;
-        min-height: 96px;
+        min-height: 112px;
         height: auto;
         border-radius: 16px;
-        padding: 10px;
+        padding: 6px;
+        gap: 4px;
       }
 
       .disco-expositor {
         position: static;
         transform: none;
-        width: 132px;
-        height: 132px;
-        padding: 8px;
+        width: min(112px, 100%);
+        height: auto;
+        aspect-ratio: 1;
+        padding: 6px;
+        gap: 3px;
       }
 
-      .tile-expositor, .tile-centro, .token-primeiro {
+      .disco-row {
+        gap: 3px;
+      }
+
+      .tile-expositor {
+        width: clamp(34px, 10.8vw, 40px);
+        height: clamp(34px, 10.8vw, 40px);
+      }
+
+      .tile-centro, .token-primeiro {
         width: 40px;
         height: 40px;
       }
 
+      /* Tabuleiro do jogador primeiro; resumo do adversário abaixo */
+      .board-column {
+        gap: 0.55rem;
+      }
+
+      .perspective-banner {
+        order: 0;
+      }
+
       .board-card {
-        padding: 0.55rem 0.35rem;
+        order: 1;
+        padding: 0.5rem 0.35rem;
+      }
+
+      .opponent-summary {
+        order: 2;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 96px;
       }
 
       .board-sections {

@@ -1414,36 +1414,83 @@ class AzulGUI:
             Class="azul-brand",
         )
 
+        if self.facade.fase == "fim":
+            texto_turno = "Fim"
+            texto_turno_longo = "Partida encerrada"
+            classe_turno = "turn-pill"
+        elif self.facade.fase == "apuracao":
+            texto_turno = "Apuração"
+            texto_turno_longo = "Apuração da parede"
+            classe_turno = "turn-pill"
+        elif self._minha_vez():
+            texto_turno = "Sua vez"
+            texto_turno_longo = "Sua vez"
+            classe_turno = "turn-pill"
+        else:
+            vez_de = self.facade.obter_jogador(self.facade.turno_atual).nome
+            texto_turno = f"Vez: {vez_de}"
+            texto_turno_longo = f"Vez de {vez_de}"
+            classe_turno = "turn-pill is-opponent"
+
         btn_trilha = html.BUTTON(
-            "Ocultar trilha" if self.trilha_visivel else "Trilha 0–100",
+            [
+                html.SPAN("Fechar" if self.trilha_visivel else "Trilha", Class="btn-label-mobile"),
+                html.SPAN("Ocultar trilha" if self.trilha_visivel else "Trilha 0–100", Class="btn-label-desktop"),
+            ],
             Class="azul-btn",
             type="button",
+            title="Ocultar trilha 0–100" if self.trilha_visivel else "Mostrar trilha 0–100",
         )
         btn_trilha.attrs["aria-expanded"] = "true" if self.trilha_visivel else "false"
         btn_trilha.attrs["aria-controls"] = "trilha-pontuacao"
         btn_trilha.bind("click", self.alternar_trilha)
 
+        btn_adv_header = html.BUTTON(
+            "Meu" if self.ver_adversario else "Adv.",
+            Class="azul-btn mobile-adv-btn",
+            type="button",
+            title="Alternar visão do adversário",
+        )
+        btn_adv_header.attrs["aria-pressed"] = "true" if self.ver_adversario else "false"
+        btn_adv_header.attrs["aria-label"] = (
+            "Voltar ao meu tabuleiro" if self.ver_adversario else "Ver tabuleiro do adversário"
+        )
+        btn_adv_header.bind("click", lambda ev: self.alternar_perspectiva())
+
         btn_sair = html.BUTTON("Início", Class="azul-btn", type="button")
         btn_sair.bind("click", lambda ev: self.voltar_ao_inicio())
+
+        acoes_placar = html.DIV(
+            [
+                btn_trilha,
+                btn_adv_header,
+                btn_sair,
+            ],
+            Class="scoreboard-actions",
+        )
 
         placar = html.DIV(
             [
                 html.SPAN(
                     [
                         html.SPAN(Class="score-dot", style="background-color: var(--cor-humano);"),
-                        f"{self.facade.humano.nome}: {self.facade.humano.pontos} pts",
+                        html.SPAN(f"{self.facade.humano.nome}:", Class="score-name"),
+                        html.SPAN(f" {self.facade.humano.pontos}", Class="score-pts"),
+                        html.SPAN(" pts", Class="score-pts-unit"),
                     ],
                     Class="score-pill",
                 ),
                 html.SPAN(
                     [
                         html.SPAN(Class="score-dot", style="background-color: var(--cor-pc);"),
-                        f"{self.facade.computador.nome}: {self.facade.computador.pontos} pts",
+                        html.SPAN(f"{self.facade.computador.nome}:", Class="score-name"),
+                        html.SPAN(f" {self.facade.computador.pontos}", Class="score-pts"),
+                        html.SPAN(" pts", Class="score-pts-unit"),
                     ],
                     Class="score-pill",
                 ),
-                btn_trilha,
-                btn_sair,
+                html.SPAN(texto_turno, Class=f"{classe_turno} mobile-turn-pill"),
+                acoes_placar,
             ],
             Class="azul-scoreboard",
         )
@@ -1459,23 +1506,10 @@ class AzulGUI:
 
         # Barra de status com turno explícito e quem começou a rodada
         quem_comecou = self.facade.obter_jogador(self.facade.quem_comecou_rodada).nome
-        if self.facade.fase == "fim":
-            texto_turno = "Partida encerrada"
-            classe_turno = "turn-pill"
-        elif self.facade.fase == "apuracao":
-            texto_turno = "Apuração da parede"
-            classe_turno = "turn-pill"
-        elif self._minha_vez():
-            texto_turno = "Sua vez"
-            classe_turno = "turn-pill"
-        else:
-            vez_de = self.facade.obter_jogador(self.facade.turno_atual).nome
-            texto_turno = f"Vez de {vez_de}"
-            classe_turno = "turn-pill is-opponent"
 
         barra_status = html.DIV(
             [
-                html.SPAN(texto_turno, Class=classe_turno),
+                html.SPAN(texto_turno_longo, Class=classe_turno),
                 html.SPAN(f"Rodada {self.facade.rodada} · Iniciada por {quem_comecou}", Class="round-meta"),
                 html.SPAN(self.facade.ultimo_log),
             ],
